@@ -26,3 +26,26 @@ b.w,.warn{color:#ffb347}#msg:not(:empty){margin:8px 0;padding:10px 12px;border-r
 .item:has(.w100){flex-wrap:wrap}.w100{flex:0 0 100%;display:flex;align-items:center;gap:8px}.w100 input{width:90px}
 .bend{flex-wrap:wrap}.pre{flex:0 0 100%;display:flex;align-items:center;gap:8px}.bend .pre input{width:80px;flex:0 0 80px}
 #iso *{pointer-events:none}
+#hint{display:none}
+/* ecran lat: calculator sau telefon pliabil desfăcut */
+@media (min-width:640px){
+ body{max-width:1600px}
+ #salvate,#setari{max-width:700px;margin-left:auto;margin-right:auto}
+ nav{justify-content:center}nav button{max-width:220px}
+ /* pe ecran lat profilul 2D stă lângă cote, la vedere în timp ce scrii */
+ #colL{display:flex;flex-direction:column}
+ #colL>*{order:0}#colL>#finCard{order:1}#colL>#dimsCard,#colL>#endsCard,#colL>#go,#colL>#msg{order:2}
+ #piesa{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+ #piesa[hidden]{display:none}
+ #colL,#colR{min-width:0}
+ #res:not([hidden]){display:flex;flex-direction:column}
+ #cSim{order:1}#cOrd{order:2}#c3d{order:3}#cPer{order:4}#res>small{order:5}
+ #res[hidden]+#hint{display:block;margin:10px 0;padding:40px 20px;text-align:center;color:#8496a6;border:1px dashed #364452;border-radius:14px}
+}
+@media (min-width:1100px){
+ #piesa{grid-template-columns:minmax(360px,1fr) 2.2fr}
+ #res:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}
+ #cOrd,#cPer,#res>small{grid-column:1/-1}
+ #cSim{order:1}#c3d{order:2}#cOrd{order:3}#cPer{order:4}
+ #sim,#iso{height:440px}
+}

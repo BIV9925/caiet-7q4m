@@ -11,24 +11,29 @@
 <div class="card" id="install" hidden><h2 data-i18n="installT"></h2><p data-i18n="installB"></p><button id="insHide" class="wide" data-i18n="hide"></button></div>
 
 <section id="piesa">
+<div id="colL">
 <div class="row"><button id="secP" data-i18n="secProfile"></button><button id="secN" data-i18n="secPanel"></button></div>
 <div class="card"><label><span data-i18n="name">Nume piesă</span><br><input id="name" data-ph="namePh" class="wide"></label>
 <div class="row"><button id="save" class="main" data-i18n="save">Salvează</button><button id="new" data-i18n="newPart">Piesă nouă</button></div></div>
 <div class="card"><h2 data-i18n="material">Material</h2><div class="row"><select id="mat"></select><select id="th"></select></div>
 <select id="dim" class="wide"><option value="flat" data-i18n="flat"></option><option value="out" data-i18n="out"></option></select>
 <select id="mode" class="wide"><option value="int" data-i18n="int"></option><option value="bend" data-i18n="bendm"></option></select></div>
-<div class="card"><div id="psides" hidden><small data-i18n="panelHelp"></small><div class="row"><button id="sdC" data-i18n="sideC"></button><button id="sdL" data-i18n="sideL"></button></div></div><h2 data-i18n="dims"></h2><small data-i18n="sideHelp"></small><div id="tb"></div><button id="add" class="wide dashed" data-i18n="addSide"></button></div>
+<div class="card" id="dimsCard"><div id="psides" hidden><small data-i18n="panelHelp"></small><div class="row"><button id="sdC" data-i18n="sideC"></button><button id="sdL" data-i18n="sideL"></button></div></div><h2 data-i18n="dims"></h2><small data-i18n="sideHelp"></small><div id="tb"></div><button id="add" class="wide dashed" data-i18n="addSide"></button></div>
 <div class="card" id="endsCard"><h2 data-i18n="ends"></h2><div id="en"></div><div class="row"><button id="eadd" data-i18n="addEnd"></button><button id="edel" data-i18n="delEnd"></button></div></div>
 <button id="go" class="main wide big" data-i18n="calc"></button>
 <div id="msg" role="status"></div>
+<div class="card" id="finCard" hidden><h2 data-i18n="finished"></h2><svg id="fin"></svg><svg id="fin2" style="margin-top:8px;display:none"></svg></div>
+</div>
+<div id="colR">
 <div id="res" hidden>
-<div class="card"><h2 data-i18n="finished"></h2><svg id="fin"></svg><svg id="fin2" style="margin-top:8px;display:none"></svg></div>
-<div class="card"><h2 data-i18n="orderT"></h2><div id="ord"></div></div>
-<div class="card"><h2 data-i18n="simt"></h2><svg id="sim"></svg><input id="f" type="range" min="0" max="100" value="0" aria-label="cursa">
+<div class="card" id="cOrd"><h2 data-i18n="orderT"></h2><div id="ord"></div></div>
+<div class="card" id="cSim"><h2 data-i18n="simt"></h2><svg id="sim"></svg><input id="f" type="range" min="0" max="100" value="0" aria-label="cursa">
 <div class="row"><button id="prev" data-i18n="back"></button><button id="play" class="main" data-i18n="bendBtn"></button><button id="next" data-i18n="fwd"></button></div><div id="info"></div></div>
-<div class="card"><h2 data-i18n="part3d"></h2><svg id="iso" role="img" aria-label="3D"></svg><small data-i18n="drag"></small><div class="row"><button id="v3" data-i18n="view0"></button><button id="vf" data-i18n="viewDone"></button></div><div class="row"><button id="vflip" data-i18n="flip3d"></button><button id="vturn" data-i18n="turn3d"></button></div></div>
-<div class="card"><h2 data-i18n="perT"></h2><div id="per"></div></div>
+<div class="card" id="c3d"><h2 data-i18n="part3d"></h2><svg id="iso" role="img" aria-label="3D"></svg><small data-i18n="drag"></small><div class="row"><button id="v3" data-i18n="view0"></button><button id="vf" data-i18n="viewDone"></button></div><div class="row"><button id="vflip" data-i18n="flip3d"></button><button id="vturn" data-i18n="turn3d"></button></div></div>
+<div class="card" id="cPer"><h2 data-i18n="perT"></h2><div id="per"></div></div>
 <small data-i18n="disc"></small>
+</div>
+<div id="hint" data-i18n="resHint"></div>
 </div>
 </section>
 

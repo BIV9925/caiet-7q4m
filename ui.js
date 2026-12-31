@@ -46,7 +46,7 @@ function form(){const panel=PART.type==="panel";$("secP").classList.toggle("main
  $("name").value=PART.name;$("mat").value=PART.mat;$("th").value=PART.th;$("dim").value=PART.dim;$("mode").value=PART.mode;
  const n=PART.L.length;
  $("tb").innerHTML=PART.L.map((l,i)=>{const v=i>0&&i<n-1&&(PART.V||[])[i];return `<div class="side${v?" var":""}"><span class="badge">${N[i]}</span><input inputmode="decimal" data-l="${i}" value="${l??""}" placeholder="${v?tr("varPh"):tr("side")+" "+N[i]+" (mm)"}" aria-label="${tr("side")} ${N[i]}">`+(i>0&&i<n-1?`<label><input type="checkbox" data-v="${i}"${v?" checked":""}> <small>${tr("variable")}</small></label>`:"")+`<button data-x="${i}" aria-label="${tr("remove")}">✕</button></div>`+(i<PART.A.length?`<div class="bend"><span>${tr("bendN")} ${N[i]}–${N[i+1]}</span><input inputmode="decimal" data-a="${i}" value="${shown(PART.A[i])}">°<select data-s="${i}"><option value="-1"${PART.S[i]<0?" selected":""}>▼ down</option><option value="1"${PART.S[i]>0?" selected":""}>▲ up</option></select><label class="pre"><small>${tr("preAt")}</small><input inputmode="decimal" data-p="${i}" value="${(PART.P||[])[i]?shown(PART.P[i]):""}">°</label></div>`:"")}).join("");
- $("en").innerHTML=PART.E.map((e,i)=>`<div class="row"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||`<small>${tr("noEnds")}</small>`}
+ $("en").innerHTML=PART.E.map((e,i)=>`<div class="row"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||`<small>${tr("noEnds")}</small>`;preview()}
 const val=s=>{const v=num(s);return Number.isFinite(v)?v:null};
 function readForm(){PART.name=$("name").value.trim();PART.mat=$("mat").value;PART.th=+$("th").value;PART.dim=$("dim").value;
  const ang=v=>{const a=val(v);return a===null?90:PART.mode==="int"?a:180-a};
@@ -68,6 +68,14 @@ const validSec=p=>p&&Array.isArray(p.L)&&p.L.length>=2&&p.L.length<=9&&p.L.every
 const validHead=p=>p&&["flat","out"].includes(p.dim)&&["int","bend"].includes(p.mode)&&p.th>0&&p.th<=8&&MATERIALS.some(m=>m[0]===p.mat);
 function valid(p){if(!validHead(p))return false;if(p.type==="panel")return validSec(p.c)&&validSec(p.l);
  return validSec(p)&&Array.isArray(p.E)&&p.E.length<=4&&p.E.every(e=>e&&e.d>0&&e.d<=1000&&e.a>=25&&e.a<180&&(e.s===1||e.s===-1)&&typeof e.on==="string")}
+// profilul 2D se desenează în timp ce scrii
+function preview(){const panel=PART.type==="panel",secs=panel?["c","l"].map(k=>k===PART.side?PART:PART[k]):[PART],out=[];
+ for(const s of secs){const o=clone(Object.fromEntries(SEC.map(k=>[k,s[k]||[]])));tidy(o);
+  if(o.L.filter(l=>l!==null).length<2||o.L.some(l=>l!==null&&!(l>0&&l<=3000))||!o.A.every(a=>a>0&&a<=180))continue;
+  out.push({FLAT:o.L.map(l=>l??NOMINAL),T:o.A.map((a,i)=>o.S[i]*(180-a)),VAR:o.L.map((_,i)=>i).filter(i=>o.V[i])})}
+ $("finCard").hidden=!out.length;drawFin(out)}
+function drawFin(list){$("fin").innerHTML="";$("fin2").style.display=list.length>1?"":"none";
+ list.forEach((r,i)=>{const el=$(i?"fin2":"fin"),d=profileSVG(r,true);el.setAttribute("viewBox",d.vb);el.innerHTML=d.body})}
 function hideResults(){cancelAnimationFrame(anim);$("res").hidden=true;$("msg").textContent="";seq=null;T=[];FLAT=[];RES=[];STEPS=[]}
 const onList=e=>[...new Set(e.on.toUpperCase().split(/[^A-J]+/).filter(Boolean))].map(c=>N.indexOf(c)).filter(j=>j>=0&&j<FLAT.length);
 
@@ -141,8 +149,8 @@ function profileSVG(r,dark){const {FLAT:F,T:Tn,VAR:V}=r,p=points(F,Tn),x=p.map(q
  p.slice(1,-1).forEach(q=>b+=`<circle cx="${q[0]}" cy="${-q[1]}" r="${1.1*s}" fill="#2f6fed"/>`);
  const bad=p.slice(1).some((d,j)=>p.slice(1).some((e,k)=>k>j+1&&cross(p[j],d,p[k],e)));
  return {vb:[x0-4*s,-(y1+4*s),x1-x0+8*s,y1-y0+8*s].join(" "),body:b+lb,bad}}
-function final(){$("fin").innerHTML="";$("fin2").style.display=RES.length>1?"":"none";
- RES.forEach((r,i)=>{const el=$(i?"fin2":"fin"),d=profileSVG(r,true);el.setAttribute("viewBox",d.vb);el.innerHTML=d.body;if(d.bad)$("msg").innerHTML+=`<br><b class='w'>${pre(r)}${tr("bad")}</b>`})}
+function final(){$("finCard").hidden=false;drawFin(RES);
+ RES.forEach(r=>{if(profileSVG(r,true).bad)$("msg").innerHTML+=`<br><b class='w'>${pre(r)}${tr("bad")}</b>`})}
 function machine(k,d,lift,xg,x1,back=0,ty=0){const t=PART.th,up=P=>P.map(q=>[q[0],q[1]+lift+t/2]),M='fill="#3b4652" stroke="#6b7886" stroke-width="1"',h=topOf(k),w=dieHalf(d),y=-t/2-.5,v=d.v/2,depth=v/Math.tan(d.unghi*R/2),dp=Math.min(depth,d.inaltime*.6),bottom=y-d.inaltime,sx=xg+back,end=x1-6;
  const body=poly(rect(Math.max(30,w+8),bottom,-5000),M)+poly([[-w,y],[-v,y],[0,y-dp],[v,y],[w,y],[w,bottom],[-w,bottom]],'fill="#5d6a78"')
  +poly(up(rect(40,h+35,h+125)),M)+poly(up(rect(24,h,h+35)),'fill="#4a5663"')+poly(up(k.puncte),'fill="#8796a5"')
@@ -255,6 +263,9 @@ $("lang").onclick=()=>{if($("msg").textContent===tr("working"))return;readForm()
 lang=LANGS.indexOf(settings.lang);applyLang();
 $("th").innerHTML=THICK.map(t=>`<option value="${t}">${t} mm</option>`).join("");
 $("go").onclick=calculate;
+const typed=e=>{if(e.target.closest("#tb")||e.target.id==="dim"){readForm();preview()}};
+$("piesa").addEventListener("input",typed);$("piesa").addEventListener("change",typed);
+$("piesa").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();calculate()}});
 $("mode").onchange=()=>{readForm();PART.mode=$("mode").value;form()};
 const section=type=>{if(PART.type===type)return;readForm();stash();drafts[PART.type]=PART;PART=drafts[type];force={};form();hideResults()};
 $("secP").onclick=()=>section("profile");$("secN").onclick=()=>section("panel");
