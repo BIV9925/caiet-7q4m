@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0f1318"><meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Caiet">
+<title>Caiet</title><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="ios.css"></head><body>
+<nav><button id="lang" aria-label="Limbă / Language / Taal"></button><button data-tab="piesa" class="on" data-i18n="tabPart">Piesă</button><button data-tab="salvate" data-i18n="tabSaved">Salvate</button><button data-tab="setari" data-i18n="tabSet">Setări</button></nav>
+<div class="card" id="install" hidden><h2 data-i18n="installT"></h2><p data-i18n="installB"></p><button id="insHide" class="wide" data-i18n="hide"></button></div>
+
+<section id="piesa">
+<div class="row"><button id="secP" data-i18n="secProfile"></button><button id="secN" data-i18n="secPanel"></button></div>
+<div class="card"><label><span data-i18n="name">Nume piesă</span><br><input id="name" data-ph="namePh" class="wide"></label>
+<div class="row"><button id="save" class="main" data-i18n="save">Salvează</button><button id="new" data-i18n="newPart">Piesă nouă</button></div></div>
+<div class="card"><h2 data-i18n="material">Material</h2><div class="row"><select id="mat"></select><select id="th"></select></div>
+<select id="dim" class="wide"><option value="flat" data-i18n="flat"></option><option value="out" data-i18n="out"></option></select>
+<select id="mode" class="wide"><option value="int" data-i18n="int"></option><option value="bend" data-i18n="bendm"></option></select></div>
+<div class="card"><div id="psides" hidden><small data-i18n="panelHelp"></small><div class="row"><button id="sdC" data-i18n="sideC"></button><button id="sdL" data-i18n="sideL"></button></div></div><h2 data-i18n="dims"></h2><small data-i18n="sideHelp"></small><div id="tb"></div><button id="add" class="wide dashed" data-i18n="addSide"></button></div>
+<div class="card" id="endsCard"><h2 data-i18n="ends"></h2><div id="en"></div><div class="row"><button id="eadd" data-i18n="addEnd"></button><button id="edel" data-i18n="delEnd"></button></div></div>
+<button id="go" class="main wide big" data-i18n="calc"></button>
+<div id="msg" role="status"></div>
+<div id="res" hidden>
+<div class="card"><h2 data-i18n="finished"></h2><svg id="fin"></svg><svg id="fin2" style="margin-top:8px;display:none"></svg></div>
+<div class="card"><h2 data-i18n="orderT"></h2><div id="ord"></div></div>
+<div class="card"><h2 data-i18n="simt"></h2><svg id="sim"></svg><input id="f" type="range" min="0" max="100" value="0" aria-label="cursa">
+<div class="row"><button id="prev" data-i18n="back"></button><button id="play" class="main" data-i18n="bendBtn"></button><button id="next" data-i18n="fwd"></button></div><div id="info"></div></div>
+<div class="card"><h2 data-i18n="part3d"></h2><svg id="iso" role="img" aria-label="3D"></svg><small data-i18n="drag"></small><div class="row"><button id="v3" data-i18n="view0"></button><button id="vf" data-i18n="viewDone"></button></div></div>
+<div class="card"><h2 data-i18n="perT"></h2><div id="per"></div></div>
+<small data-i18n="disc"></small>
+</div>
+</section>
+
+<section id="salvate" hidden><h2 data-i18n="savedT">Piese salvate</h2><input id="qp" data-ph="searchName" class="wide" type="search" placeholder="Caută după nume…"><div class="row"><button id="selall" data-i18n="selAll"></button><button id="pdf" class="main"></button></div><div id="pst" role="status"></div><button id="pdfgo" class="wide main" hidden></button><div id="pieces"></div></section>
+
+<section id="setari" hidden>
+<h2 data-i18n="machine">Mașina (opțional)</h2><div class="row"><input id="brand" data-ph="brand" placeholder="marcă"><input id="model" data-ph="model" placeholder="model"></div>
+<h2 data-i18n="compL"></h2><input id="comp" class="wide" inputmode="decimal" aria-label="k">
+<h2 data-i18n="toolsT">Cuțite și matrițe</h2><p><small data-i18n="toolsHelp">Alege pentru fiecare: nu am, în depozit sau montat. Codurile și unghiurile sunt din catalogul Trumpf; contururile sunt aproximate.</small></p>
+<div class="row"><button id="kp" class="main" data-i18n="punches">Cuțite</button><button id="kd" data-i18n="dies">Matrițe</button></div>
+<input id="qt" data-ph="searchTool" class="wide" type="search" placeholder="Caută cod, unghi, V, înălțime…"><label><input type="checkbox" id="mine"> <span data-i18n="mine">doar ale mele</span></label><div id="tools"></div>
+<h2 data-i18n="dbT">Baza de scule și copie de siguranță</h2>
+<p><span data-i18n="impL">Importă (bază de scule sau copie de siguranță, .json):</span><br><input type="file" id="imp" accept=".json,application/json"></p>
+<div class="row"><button id="expdb" data-i18n="expT">Exportă sculele</button><button id="expall" data-i18n="expB">Copie de siguranță</button></div><div id="ist" role="status"></div>
+<p><small data-i18n="keep">Datele stau în dosarul aplicației. La dezinstalare se șterg, deci fă din când în când o copie de siguranță.</small></p>
+<div class="row"><small id="ver"></small><button id="upd" data-i18n="updBtn"></button></div>
+</section>
+<script src="web.js"></script><script src="lang.js"></script><script src="data.js"></script><script src="core.js"></script><script src="jspdf.umd.min.js"></script><script src="pdf.js"></script><script src="ui.js"></script><script src="pwa.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+/* Doar potriviri pentru iPhone; aspectul aplicației este în app.css */
+html{-webkit-text-size-adjust:100%;background:#0f1318}
+body{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+nav{padding-top:calc(8px + env(safe-area-inset-top))}
+button,select,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,nav,svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,input[type=search],input:not([type]){-webkit-appearance:none;appearance:none;margin:0}
+.wide{margin:4px 0}
+input[type=range]{margin:10px 0 0;touch-action:pan-y}
+select{padding-right:26px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%238fa3b5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+[hidden]{display:none!important}
+#install p{margin:0 0 10px;line-height:1.5}
+#ver{align-self:center}
