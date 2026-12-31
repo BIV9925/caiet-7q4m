@@ -17,7 +17,7 @@ function obstacles(k,d,t){const h=topOf(k)+t/2,w=dieHalf(d),y=-t/2-.7;
  .map(P=>({P,x0:Math.min(...P.map(p=>p[0])),x1:Math.max(...P.map(p=>p[0])),y0:Math.min(...P.map(p=>p[1])),y1:Math.max(...P.map(p=>p[1]))}))}
 function hit(a,b,obs){for(const o of obs){if(Math.max(a[0],b[0])<o.x0||Math.min(a[0],b[0])>o.x1||Math.max(a[1],b[1])<o.y0||Math.min(a[1],b[1])>o.y1)continue;
   if(inside(a,o.P)||inside(b,o.P)||inside([(a[0]+b[0])/2,(a[1]+b[1])/2],o.P)||o.P.some((c,n)=>cross(a,b,c,o.P[(n+1)%o.P.length])))return true}return false}
-function clear(L,T,done,i,m,obs,t){for(let s=0;s<=16;s++){const p=place(L,T,done,i,s/16,m);
+function clear(L,T,done,i,m,obs,t,f0=0){for(let s=0;s<=16;s++){const p=place(L,T,done,i,f0+(1-f0)*s/16,m);
  for(let j=0;j<p.length-1;j++){if(j===i||j===i+1)continue;const a=p[j],b=p[j+1],l=L[j],nx=-(b[1]-a[1])/l*t/2,ny=(b[0]-a[0])/l*t/2;
   if(hit([a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],obs)||hit([a[0]-nx,a[1]-ny],[b[0]-nx,b[1]-ny],obs))return false}}return true}
 // spatele mașinii (opritorul) este în dreapta
@@ -41,22 +41,31 @@ function retract(L,T,done,i,m,ty){const start=place(L,T,done,i,0,m),backA=start[
 // knives: lista de cuțite permise; dies[i]: matrița pentru îndoirea i; forced[i]: cuțit impus sau null
 // V: indicii laturilor variabile; opritorul nu se poate lua de la capătul care le conține
 function gaugeOk(V,L,T,done,i,m){const a=gauge(L,T,done,i,m).endA;return !V.some(v=>a?v<=i:v>i)}
-function solve(L,T,knives,dies,t,forced,pen,V){
- const depth=j=>Math.min(j,T.length-1-j);
- const outer=[...T.keys()].sort((a,b)=>Math.min(a,T.length-1-a)-Math.min(b,T.length-1-b)||a-b);
- const n=T.length,memo=new Map(),cache=new Map(),uniq=[],seen=new Set();
+// Stare pe fiecare îndoire: 0 neîndoită, 1 pre-îndoită, 2 gata (număr în baza 3).
+// P[i] = pre-îndoirea cerută (unghi de îndoire cu semn) sau 0. auto: propune și singur pre-îndoiri la 130°.
+function solve(L,T,knives,dies,t,forced,pen,V,P=[],auto=false){
+ const n=T.length,depth=j=>Math.min(j,n-1-j),outer=[...T.keys()].sort((a,b)=>depth(a)-depth(b)||a-b);
+ const memo=new Map(),cache=new Map(),uniq=[],seen=new Set();
  for(const k of [...knives].sort((a,b)=>pen(a)-pen(b))){const sig=k.unghi+JSON.stringify(k.puncte);if(!seen.has(sig)){seen.add(sig);uniq.push(k)}}
  const list=uniq.concat(forced.filter(k=>k&&!uniq.includes(k)));
- const ok=(done,i,m,ki)=>{const key=done+","+i+","+m+","+ki;let v=cache.get(key);if(v===undefined){v=clear(L,T,done,i,m,obstacles(list[ki],dies[i],t),t);cache.set(key,v)}return v};
- function go(done,last,tool){if(done===(1<<n)-1)return {cost:0,seq:[]};const key=done+","+last+","+tool;if(memo.has(key))return memo.get(key);let best=null;
-  for(const i of outer){if(done>>i&1)continue;const use=forced[i]?[list.indexOf(forced[i])]:uniq.map((_,x)=>x);
-   for(const m of[1,-1])for(const ki of use){if(!gaugeOk(V,L,T,done,i,m)||list[ki].unghi>181-Math.abs(T[i])||!ok(done,i,m,ki))continue;const s=Math.sign(T[i]),r=go(done|1<<i,s,ki);if(!r)continue;
-    const c=r.cost+pen(list[ki])+(last&&s!==last?1:0)+(tool>=0&&ki!==tool?10:0)+(gauge(L,T,done,i,m).formed?1:0)
-     // întâi îndoirile de la capete (dacă sunt de cel mult 100° interior), apoi spre mijloc
-     +8*T.filter((a,j)=>j!==i&&!(done>>j&1)&&Math.abs(a)>=80&&depth(j)<depth(i)).length;
-    if(!best||c<best.cost)best={cost:c,seq:[{i,m,done,k:list[ki]},...r.seq]}}}
+ const state=(code,i)=>Math.floor(code/3**i)%3,preA=i=>P[i]||Math.sign(T[i])*50,end=3**n-1;
+ function go(code,last,tool,fresh){if(code===end)return {cost:0,seq:[]};const key=code+","+last+","+tool+","+fresh;if(memo.has(key))return memo.get(key);let best=null;
+  const S=T.map((_,j)=>state(code,j)),cur=T.map((a,j)=>S[j]===2?a:S[j]===1?preA(j):0),pres=S.filter(x=>x===1).length;
+  for(const i of outer){const from=S[i];if(from===2||i===fresh)continue;const use=forced[i]?[list.indexOf(forced[i])]:uniq.map((_,x)=>x);
+   const targets=from===1?[2]:P[i]?[1]:auto&&Math.abs(T[i])>=55&&pres<2?[2,1]:[2];
+   const done=S.reduce((u,x,j)=>x&&j!==i?u|1<<j:u,0),f0=from===1?Math.abs(preA(i)/T[i]):0;
+   for(const to of targets){const Ts=cur.slice();Ts[i]=to===2?T[i]:preA(i);
+    for(const m of[1,-1])for(const ki of use){
+     if(from===0&&!gaugeOk(V,L,Ts,done,i,m))continue;if(list[ki].unghi>181-Math.abs(Ts[i]))continue;
+     const ck=code+","+i+","+to+","+m+","+ki;let free=cache.get(ck);if(free===undefined){free=clear(L,Ts,done,i,m,obstacles(list[ki],dies[i],t),t,f0);cache.set(ck,free)}if(!free)continue;
+     const s=Math.sign(T[i]),r=go(code+(to-from)*3**i,s,ki,to===1?i:-1);if(!r)continue;
+     const c=r.cost+pen(list[ki])+(last&&s!==last?1:0)+(tool>=0&&ki!==tool?10:0)+(from===0?(g=>(g.formed?1:0)+g.x*.15)(gauge(L,Ts,done,i,m)):0) // cote mici la opritor = partea mare spre operator
+     +(to===1&&!P[i]?30:0)
+      // întâi îndoirile de la capete (dacă sunt de cel mult 100° interior), apoi spre mijloc
+      +(from===0?8*T.filter((a,j)=>j!==i&&S[j]===0&&Math.abs(a)>=80&&depth(j)<depth(i)).length:0);
+     if(!best||c<best.cost)best={cost:c,seq:[{i,m,done,T:Ts,f0,pre:to===1,re:from===1,k:list[ki]},...r.seq]}}}}
   memo.set(key,best);return best}
- const r=go(0,0,-1);return r&&r.seq}
+ const r=go(0,0,-1,-1);return r&&r.seq}
 // alegerea matriței: unghi <= unghiul piesei, V cât mai aproape de 8 x grosimea; întâi montate, apoi depozit, apoi catalog
 function pickDie(dies,own,interior,t,flange){
  const fit=dies.filter(d=>d.unghi<=interior&&d.v>=5.5*t&&d.v<=12.5*t);

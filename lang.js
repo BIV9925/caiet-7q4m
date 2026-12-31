@@ -145,4 +145,10 @@ const LANG={"tabPart":["Piesă","Part","Product"],
 "updBtn":["Caută actualizare","Check for update","Zoek update"],
 "updNew":["Versiune nouă. Se redeschide…","New version. Reopening…","Nieuwe versie. Opnieuw openen…"],
 "updNone":["Ai ultima versiune.","You have the latest version.","Je hebt de nieuwste versie."],
-"updNet":["Nu am putut verifica: nu ai internet.","Could not check: no internet.","Controleren mislukt: geen internet."]};
+"updNet":["Nu am putut verifica: nu ai internet.","Could not check: no internet.","Controleren mislukt: geen internet."],
+"preAt":["întâi la (pre-îndoire)","first to (pre-bend)","eerst tot (voorzetting)"],
+"preStep":["pre-îndoire","pre-bend","voorzetting"],
+"reStep":["re-îndoire","re-bend","nazetting"],
+"noGauge":["fără opritor: cuțitul intră în îndoirea existentă","no back gauge: the punch seats in the existing bend","zonder aanslag: het stempel valt in de bestaande zetting"],
+"flip3d":["⇅ Răstoarnă","⇅ Flip over","⇅ Omkeren"],
+"turn3d":["⟳ Rotește 90°","⟳ Turn 90°","⟳ Draai 90°"]};
