@@ -1,5 +1,5 @@
 'use strict';
-const VERSION="3.0-web1";
+const VERSION="3.1-web1";
 // ---------- PDF ----------
 let pdfFile=null;
 async function offerPdf(name,html){try{const blob=await buildPdf(html);pdfFile=new File([blob],name.replace(/[\\/:*?"<>|]+/g,"-")+".pdf",{type:"application/pdf"});
@@ -8,7 +8,7 @@ async function offerPdf(name,html){try{const blob=await buildPdf(html);pdfFile=n
 $("pdfgo").onclick=()=>pdfFile&&deliver(pdfFile);
 const dropPdf=()=>{pdfFile=null;$("pdfgo").hidden=true};
 $("pieces").addEventListener("click",e=>{if(e.target.dataset.pick!==undefined||e.target.dataset.rm!==undefined)dropPdf()});
-$("selall").addEventListener("click",dropPdf);$("lang").addEventListener("click",dropPdf);
+$("selall").addEventListener("click",dropPdf);$("langs").addEventListener("click",dropPdf);
 
 // ---------- ciorna: iOS închide aplicațiile din fundal ----------
 const keepDraft=()=>{try{readForm();stash();drafts[dk(PART)]=PART;Store.write("draft.json",JSON.stringify({type:dk(PART),drafts}))}catch(e){console.error(e)}};
@@ -24,7 +24,7 @@ $("insHide").onclick=()=>{Store.write("hint","1");$("install").hidden=true};
 navigator.storage?.persist?.().catch(()=>{});
 let offline=false,wanted=false;
 const showVer=()=>$("ver").textContent=tr("version",VERSION)+(offline?" · "+tr("offOk"):"");
-showVer();$("lang").addEventListener("click",showVer);
+showVer();$("langs").addEventListener("click",showVer);
 if("serviceWorker" in navigator){
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(e=>console.error(e));
  navigator.serviceWorker.ready.then(()=>{offline=true;showVer()});

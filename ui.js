@@ -49,7 +49,8 @@ function form(){const panel=PART.type==="panel";if(panel)PART.draw=false;
  $("name").value=PART.name;$("mat").value=PART.mat;$("th").value=PART.th;$("dim").value=PART.inside&&PART.dim==="out"?"in":PART.dim;$("mode").value=PART.mode;
  $("en").innerHTML=PART.E.map((e,i)=>`<div class="row end"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||"";$("edel").hidden=!PART.E.length;$("note").value=PART.note||"";matLabel();
  if(typeof editor==="function")editor();preview()}
-function matLabel(){const m=MATERIALS.find(x=>x[0]===PART.mat);$("matBtn").textContent=`${Array.isArray(m[1])?m[1][lang]:m[1]} · ${PART.th} mm · ${tr(PART.dim==="out"?(PART.inside?"mIn":"mOut"):"mFlat")}  ▾`}
+function matLabel(){const m=MATERIALS.find(x=>x[0]===PART.mat),name=Array.isArray(m[1])?m[1][lang]:m[1];$("matSum").textContent=`${name} · ${PART.th} mm · ${tr(PART.dim==="out"?(PART.inside?"mIn":"mOut"):"mFlat")}`;$("matBtn").textContent=tr("change1")+($("matBox").hidden?" ▾":" ▴");subLine()}
+function subLine(){const m=MATERIALS.find(x=>x[0]===PART.mat),t=$("piesa").classList.contains("result")?$("toolLine").textContent:"";$("sub").textContent=t||`${Array.isArray(m[1])?m[1][lang]:m[1]} · ${PART.th} mm`}
 const val=s=>{const v=num(s);return Number.isFinite(v)?v:null};
 function readForm(){PART.name=$("name").value.trim();PART.mat=$("mat").value;PART.th=+$("th").value;setDim($("dim").value);
  const ang=v=>{const a=val(v);return a===null?90:PART.mode==="int"?a:180-a};
@@ -146,7 +147,7 @@ function stepInfo(steps,x){const {r,n}=steps[x],st=r.seq[n],v=steps[x-1],prev=v&
  return {r,st,g,die,back,bad:!!st.bad,newSide:!!v&&v.r!==r,flip:!!v&&v.r===r&&Math.sign(r.T[prev.i])!==Math.sign(r.T[st.i]),newPunch:!!v&&prev.k!==st.k,newDie:!!v&&v.r.dieFor[prev.i].die!==die,
   bend:N[st.i]+"|"+N[st.i+1],angle:st.pre?+(180-Math.abs(st.T[st.i])).toFixed(2):r.A[st.i],kind:st.pre?tr("preStep"):st.re?tr("reStep"):"",end:g.endA?"A":N[r.FLAT.length-1],where:tr(g.formed?"onBent":"onFlat"),touch:g.y?tr(g.y>0?"above":"below",Math.round(Math.abs(g.y))):""}}
 const shownFor=(head,a)=>head.mode==="int"?a:+(180-a).toFixed(2);
-function order(){const row=(n,b,a,st,end)=>`<b class="n">${n}</b><span class="bd">${b}</span><span class="an">${a}°</span><span class="st">${st}</span><span class="en">${end}</span>`,E=ends();
+function order(){const row=(n,b,a,st,end,note)=>`<b class="n">${n}</b><span class="bd">${b}</span><span class="an">${a}°${note?`<small>${note}</small>`:""}</span><span class="st">${st}</span><span class="en">${end}</span>`,E=ends();
  const li=E.map((e,i)=>`<div class="stp" data-step="${i}">${row(i+1,onList(e).map(j=>N[j]).join(","),shown(e.a),e.d,e.s>0?"▲":"▼")}</div>`);
  const uniq=a=>[...new Set(a)],infos=STEPS.map((_,x)=>stepInfo(STEPS,x)),ks=uniq(infos.map(s=>s.st.k.cod)),ds=uniq(infos.map(s=>s.die.cod+" V"+s.die.v)),same=ks.length<2&&ds.length<2;
  $("toolLine").textContent=same&&ks.length?ks[0]+" · "+ds[0]:"";
@@ -154,10 +155,10 @@ function order(){const row=(n,b,a,st,end)=>`<b class="n">${n}</b><span class="bd
   if(!same)extra.push(esc(s.st.k.cod)+" · "+esc(s.die.cod)+" V"+s.die.v);
   if(s.kind)extra.push(`<b class="w">${s.kind}</b>`);if(s.flip)extra.push(`<b class="w">${tr("flip")}</b>`);
   if(!s.st.re&&s.g.formed)extra.push(s.where+(s.touch?", "+s.touch:""));if(s.back)extra.push(`<b class="w">${tr("retract",s.back)}</b>`);if(s.bad)extra.push(`<b class="bad">⚠ ${tr("hitStep")}</b>`);
-  li.push((s.newSide?`<div class="turn">${tr("turn90")}</div>`:"")+`<div class="stp" data-step="${x+E.length}">${row(x+1+E.length,(k==="p"?"":k.toUpperCase()+" ")+s.bend,shown(s.angle),s.st.re?"—":s.g.x.toFixed(1),s.st.re?"":tr("cap",s.end))}${editing?`<span class="mv"><button data-mv="${k}:${n}:-1" aria-label="${tr("up")}"${n?"":" disabled"}>▲</button><button data-mv="${k}:${n}:1" aria-label="${tr("down")}"${n<s.r.seq.length-1?"":" disabled"}>▼</button></span>`:""}${extra.length?`<small>${extra.join(" · ")}</small>`:""}</div>`)});
+  li.push((s.newSide?`<div class="turn">${tr("turn90")}</div>`:"")+`<div class="stp" data-step="${x+E.length}">${row(x+1+E.length,(k==="p"?"":k.toUpperCase()+" ")+s.bend,shown(s.angle),s.st.re?"—":s.g.x.toFixed(1),s.st.re?"":tr("cap",s.end),extra.join(" · "))}${editing?`<span class="mv"><button data-mv="${k}:${n}:-1" aria-label="${tr("up")}"${n?"":" disabled"}>▲</button><button data-mv="${k}:${n}:1" aria-label="${tr("down")}"${n<s.r.seq.length-1?"":" disabled"}>▼</button></span>`:""}</div>`)});
  $("ord").innerHTML=li.join("");mark();
  const custom=RES.some(r=>r.custom);$("edit").hidden=!STEPS.length;$("edit").textContent=tr(editing?"doneEd":"editOrd");$("auto").hidden=!(editing&&custom);
- if(custom&&!$("toolLine").textContent.startsWith("★"))$("toolLine").textContent="★ "+tr("myOrder")+($("toolLine").textContent?" · "+$("toolLine").textContent:"")}
+ if(custom&&!$("toolLine").textContent.startsWith("★"))$("toolLine").textContent="★ "+tr("myOrder")+($("toolLine").textContent?" · "+$("toolLine").textContent:"");subLine()}
 function mark(){for(const el of $("ord").querySelectorAll("[data-step]"))el.classList.toggle("now",+el.dataset.step===step)}
 
 // ---------- desen ----------
@@ -190,8 +191,9 @@ function machine(k,d,lift,xg,x1,back=0,ty=0){const t=PART.th,up=P=>P.map(q=>[q[0
 function fit(pts,lift,h,xg){let x0=-110,x1=Math.max(110,xg+45),y0=-200,y1=h+135+lift;for(const q of pts){x0=Math.min(x0,q[0]-10);x1=Math.max(x1,q[0]+10);y0=Math.min(y0,q[1]-10);y1=Math.max(y1,q[1]+10)}return [x0,y0,x1,y1]}
 const empty=m=>{view($("sim"),-60,-60,60,60,"");$("info").innerHTML=m};
 function draw(){const E=ends(),now=STEPS[step-E.length];if(now)use(now.r);else if(RES[0]&&RES[0].T)use(RES[0]);iso();const v=+$("f").value,lift=Math.max(0,25-v)*1.6,f=Math.max(0,v-25)/75;
- if(!total()){$("play").textContent=tr("bendBtn");return empty("")}
- $("play").textContent=tr("bendBtn")+(step<E.length?"":" "+stepInfo(STEPS,step-E.length).bend);
+ const n=total(),bend=n&&step>=E.length?stepInfo(STEPS,step-E.length).bend:"";$("play").textContent=tr("bendBtn");
+ $("simT").textContent=n?tr("stepOf",step+1,n)+(bend?" · "+bend:""):tr("tMach");$("dots").innerHTML=Array.from({length:n},(_,i)=>`<i${i===step?' class="on"':""}></i>`).join("");
+ if(!n)return empty("");
  if(step<E.length){const e=E[step],x=pickDie(DIES,settings.own.d,e.a,PART.th,e.d),k=PUNCHES.filter(p=>p.unghi<=e.a+1&&!p.cod.includes("generic")).sort((a,b)=>(settings.own.p[b.cod]||0)-(settings.own.p[a.cod]||0))[0];
   if(!x||!k)return empty(`<b class='w'>${tr("noEndTool")}</b>`);
   const h=(180-e.a)*R*f/2,p=[[e.d*Math.cos(h),e.d*Math.sin(h)],[0,0],[-200*Math.cos(h),200*Math.sin(h)]],box=fit(p,lift,topOf(k),e.d);
@@ -258,8 +260,9 @@ function visiblePieces(){const q=$("qp").value.trim().toLowerCase();return piece
 function thumb(p){const s=p.type==="panel"?p.c:p,F=s.L.map(l=>l??60),pts=points(F,s.A.map((a,i)=>s.S[i]*(180-a))),x=pts.map(q=>q[0]),y=pts.map(q=>q[1]),w=Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))||1,cx=(Math.max(...x)+Math.min(...x))/2,cy=(Math.max(...y)+Math.min(...y))/2;
  return `<svg class="th" viewBox="${cx-w*.62} ${-cy-w*.62} ${w*1.24} ${w*1.24}" aria-hidden="true">${line(pts,`stroke="#e9eef3" stroke-width="${w/14}" stroke-linecap="round"`)}</svg>`}
 function pieceList(){picked=new Set([...picked].filter(n=>pieces.some(p=>p.name===n)));
- $("pieces").innerHTML=visiblePieces().map(o=>`<div class="item" data-open="${o.i}" role="button" tabindex="0">${picking?`<input type="checkbox" data-pick="${o.i}" aria-label="PDF ${esc(o.p.name)}"${picked.has(o.p.name)?" checked":""}>`:""}${valid(o.p)?thumb(o.p):""}<div><b>${esc(o.p.name)}</b><br><small>${esc(o.p.th)} mm · ${esc(summary(o.p))}</small>${marks(o.p)?`<small class="mk">${marks(o.p)}</small>`:""}</div><span aria-hidden="true">›</span></div>`).join("")||`<p><small>${tr("noPieces")}</small></p>`;
+ $("pieces").innerHTML=visiblePieces().map(o=>`<div class="item" data-open="${o.i}" role="button" tabindex="0">${picking?`<input type="checkbox" data-pick="${o.i}" aria-label="PDF ${esc(o.p.name)}"${picked.has(o.p.name)?" checked":""}>`:""}${valid(o.p)?thumb(o.p):""}<div><b>${esc(o.p.name)}</b><br><small>${esc(o.p.th)} mm · ${esc(matName(o.p.mat))} · ${esc(o.p.type==="panel"?tr("secPanel"):tr("nSides",o.p.L.length))}</small>${marks(o.p)?`<small class="mk">${marks(o.p)}</small>`:""}</div><span aria-hidden="true">›</span></div>`).join("")||`<p class="pad"><small>${tr("noPieces")}</small></p>`;$("count").textContent=tr("nPieces",pieces.length);
  $("pickRow").hidden=!picking;$("pick").textContent=tr(picking?"doneEd":"mkPdf");pdfCount()}
+const matName=k=>{const m=MATERIALS.find(x=>x[0]===k);return m?Array.isArray(m[1])?m[1][lang]:m[1]:k||""};
 const marks=p=>[p.note?tr("hasNote"):"",[p.O,p.c&&p.c.O,p.l&&p.l.O].some(Boolean)?tr("myOrder"):""].filter(Boolean).join(" · ");
 const savePieces=()=>Store.write("pieces.json",JSON.stringify(pieces));
 function openPart(p){const type=p.type==="panel"?"panel":"profile";PART=drafts[type]={...blank(type),...clone(p),type};if(type==="panel"){PART.side="c";PART.c.P??=[];PART.l.P??=[];Object.assign(PART,clone(PART.c))}force={};form();tab("piesa");calculate()}
@@ -317,15 +320,15 @@ $("matBox").addEventListener("change",()=>{keepSizes(()=>{PART.mat=$("mat").valu
 $("edit").onclick=()=>{editing=!editing;order()};
 $("auto").onclick=()=>{for(const r of RES)if(r.key==="p")PART.O=null;else{PART[r.key].O=null;PART.O=null}run(secsNow())};
 $("ord").onclick=e=>{const m=e.target.dataset.mv;if(!m){const s=e.target.closest("[data-step]");if(s){cancelAnimationFrame(anim);done3=false;step=+s.dataset.step;$("f").value=0;draw();mark()}return}const [key,n,d]=m.split(":"),r=RES.find(x=>x.key===key),ids=r.seq.map(s=>s.i),a=+n,b=a+(+d);[ids[a],ids[b]]=[ids[b],ids[a]];setOrder(key,ids.join()===r.base.join()?null:ids);$("msg").innerHTML+="<br>"+tr("saveOrd")};
-function applyLang(){document.documentElement.lang=LANGS[lang];$("lang").textContent=FLAGS[lang]+" "+LANGS[lang].toUpperCase();
+function applyLang(){document.documentElement.lang=LANGS[lang];for(const b of $("langs").children)b.classList.toggle("main",+b.dataset.lg===lang);
  for(const el of document.querySelectorAll("[data-i18n]"))el.textContent=tr(el.dataset.i18n);
  for(const el of document.querySelectorAll("[data-ph]"))el.placeholder=tr(el.dataset.ph);
  const m=$("mat").value;$("mat").innerHTML=MATERIALS.map(x=>`<option value="${x[0]}">${Array.isArray(x[1])?x[1][lang]:x[1]}</option>`).join("");if(m)$("mat").value=m;$("ist").textContent=""}
-$("lang").onclick=()=>{if($("msg").textContent===tr("working"))return;readForm();stash();lang=(lang+1)%3;settings.lang=LANGS[lang];saveSettings();applyLang();form();toolList();pieceList();
+$("langs").onclick=e=>{const lg=e.target.dataset.lg;if(lg===undefined||$("msg").textContent===tr("working"))return;readForm();stash();lang=+lg;settings.lang=LANGS[lang];saveSettings();applyLang();form();toolList();pieceList();
  if(RES.length)show()};
 lang=LANGS.indexOf(settings.lang);applyLang();
 $("th").innerHTML=THICK.map(t=>`<option value="${t}">${t} mm</option>`).join("");
-$("go").onclick=()=>{resTab("sim");calculate();scrollTo(0,0)};
+$("go").onclick=()=>{resTab("sim");calculate();if($("piesa").classList.contains("result"))scrollTo(0,0);else $("msg").scrollIntoView({block:"center"});subLine()};
 $("meas").onclick=e=>{const m=e.target.dataset.m;if(m){settings.measure=m;saveSettings();drawFin(finList)}};
 const typed=e=>{if(e.target.closest("#tb")){readForm();preview();drawPad()}};
 $("piesa").addEventListener("input",typed);$("piesa").addEventListener("change",typed);
@@ -365,7 +368,7 @@ $("kd").onclick=()=>{kind="d";$("kd").className="main";$("kp").className="";tool
 $("tools").onchange=e=>{const w=e.target.dataset.wd;if(w!==undefined){const d=DIES[+w],v=num(e.target.value);if(widthOk(v)){setWidths({[d.cod]:v});saveSettings();hideResults()}e.target.value=dieWidth(d);return}const x=(kind==="p"?PUNCHES:DIES)[+e.target.dataset.i];settings.own[kind][x.cod]=+e.target.value;if(!saveSettings())$("ist").textContent=tr("saveFail")};
 $("brand").value=settings.brand;$("model").value=settings.model;
 $("brand").onchange=$("model").onchange=()=>{settings.brand=$("brand").value;settings.model=$("model").value;saveSettings()};
-$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw 0;const m=importData(JSON.parse(await f.text()));saveSettings();$("ist").textContent=m;toolList()}catch{$("ist").textContent=tr("badFile")}e.target.value=""};
+for(const el of document.querySelectorAll(".imp"))el.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw 0;const m=importData(JSON.parse(await f.text()));saveSettings();$("ist").textContent=m;toolList()}catch{$("ist").textContent=tr("badFile")}e.target.value=""};
 $("expdb").onclick=()=>exportFile("abkant-scule.json",JSON.stringify(dbObj()));
 $("expall").onclick=()=>exportFile("abkant-copie.json",JSON.stringify({format:"abkant-backup",settings,pieces}));
 form();

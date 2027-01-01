@@ -106,3 +106,82 @@ nav button.on{background:#1a212a;color:#8fb6ff}
  #cOrd,#cNote,#cPer,#disc{grid-column:1/-1}
  #sim,#iso{height:420px}
 }
+/* v3.1: zone delimitate */
+body{background:#090c10}
+.card{background:#151c24;border:1px solid #3a4756;border-radius:14px;padding:0;margin:0 0 12px;overflow:hidden}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:#202a36;border-bottom:1px solid #3a4756;font-size:12px;font-weight:700;letter-spacing:.07em;color:#aebccb;text-transform:uppercase}
+.ct button{background:none;border:0;color:#9cc0ff;text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;padding:0 2px;margin-left:auto}
+.pad{padding:10px}.pad.row{margin:0}
+button,select,input,textarea{border:1px solid #3a4756;background:#252f3b}
+button.main,button.on,.ct button,.seg button,#head input,nav button,summary,input[type=checkbox],input[type=range]{border-color:transparent}
+svg{background:#0f141a;border-radius:0}
+.foot{background:#1a222c;border:1px solid #3a4756;border-radius:14px;padding:10px 12px;margin:0 0 12px}.foot .wide{margin:0}.foot .row{margin:0}.foot #pst:not(:empty){margin-top:8px}.foot #pdfgo{margin-top:8px}
+/* antet */
+.band{background:#1a222c;border:1px solid #3a4756;border-radius:14px;padding:12px;margin:0 0 12px}
+.band.top h1{margin:0;font-size:20px}.band.top{padding:16px}
+.band .seg{margin:0;background:#0f141a;border:1px solid #3a4756;padding:3px;gap:3px}.band .seg+.seg{margin-top:8px}.band .seg button.on{background:#2f6fed}
+#head{background:#1a222c;border:1px solid #3a4756;border-radius:14px;padding:10px 12px;margin:16px 0 12px}
+#head .nm{flex:1;min-width:0}#head .nm input{display:block;width:100%;min-height:28px;padding:0;font-size:19px;background:none;border:0}#sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#save{background:#2f6fed;color:#fff;border-color:transparent}
+#tabBand{display:none}#tabs{display:grid}
+/* material, desen, latură */
+#matSum{padding:10px 12px}#matBox{padding:0 10px 4px}
+#drawCard #pad{display:block}#dDraw.main{background:none;color:#ffb347}
+#dMsg:not(:empty){margin:0 4px 10px}#dBtns{margin:0 0 12px}
+#chipRow{margin:0 0 10px}#chips button.on{background:#2f6fed;color:#fff}
+.ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fl{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;border:1px solid #3a4756;border-radius:10px;background:#0f141a;padding:4px}
+.fl:first-child{border:2px solid #2f6fed}.fl small{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.ed .fl input,.ed .fl select{width:100%;min-height:32px;padding:0;border:0;background:#0f141a;text-align:center;text-align-last:center;font-size:17px;font-weight:600}.ed .fl input[data-l]{font-size:22px;font-weight:700}
+#endsCard{margin:0 0 12px}#msg:not(:empty){border:1px solid #3a4756;margin:0 0 12px}
+/* rezultat */
+#res>.card{margin:0 0 12px}#cSim,#c3d{background:#151c24;padding:0}
+#dots{display:flex;gap:4px;padding:8px 10px 0;background:#0f141a}#dots:empty{display:none}#dots i{flex:1;height:5px;border-radius:3px;background:#3a4756}#dots i.on{background:#2f6fed}
+#c3d>small,#c3d>.row,#cSim>#info:not(:empty){margin:8px 10px}#f{display:block;width:auto;margin:8px 12px 0}#ctl{margin:0;padding:10px}
+#toolLine{padding:6px 12px}#toolLine:empty{display:none}
+#cOrd .stp{grid-template-columns:26px 52px minmax(0,1fr) auto 44px;border-radius:0;border-top:1px solid #2c3743;border-left:4px solid transparent;margin:0;padding:6px 10px 6px 6px;min-height:50px}
+#cOrd .stp.now{background:#1f3354;border-left-color:#2f6fed}
+#cOrd .stp .n{width:24px;height:24px;border-radius:12px;border:1px solid #556577;display:flex;align-items:center;justify-content:center;font-size:12px;color:#eef2f6}#cOrd .stp.now .n{background:#2f6fed;border-color:#2f6fed}
+#cOrd .stp .an small{font-size:11px;line-height:1.3}#cOrd .stp .st{font-size:22px}#cOrd .turn{margin:0;padding:8px 12px;border-top:1px solid #2c3743}#cOrd .mv{padding-bottom:4px}#auto{margin:8px 10px;width:calc(100% - 20px)}
+#cNote #note{display:block;margin:0;width:100%;border:0;border-radius:0;background:#151c24}
+#cPer>summary,#cPer>#per{padding:0 12px}
+/* salvate */
+#qp{margin:0 0 12px;background:#151c24}
+#pieces .item{background:none;border-radius:0;margin:0;border-bottom:0;border-top:1px solid #2c3743}#pieces .item:first-child{border-top:0}#pieces .th{background:#0f141a;border:1px solid #3a4756;border-radius:10px}
+#pick{color:#fff;background:#2f6fed;border-color:transparent}
+/* setări */
+.group details{padding:0 12px;border-top:1px solid #2c3743}.group .ct+details{border-top:0}.group details[open]{padding-bottom:10px}
+.group summary{min-height:62px;margin:0!important}.group summary b{display:block}.group summary small{font-weight:400;font-size:12px}
+.group summary::after{content:"›";font-size:24px;font-weight:400}.group details[open]>summary::after{content:"‹";transform:rotate(-90deg)}
+#langs button{font-weight:600}
+/* fișa piesei */
+#piesa.view #typeBand,#piesa.view #matCard,#piesa.view #drawCard,#piesa.view #sideCard,#piesa.view #goBar{display:none!important}
+/* bara de navigare */
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;font-size:12px;background:none}
+nav button svg{width:22px;height:22px;background:none}nav button.on{background:#233a60;color:#fff}
+@media (max-width:639px){
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ body>nav{background:#1a222c;border-top:1px solid #3a4756;padding:8px 16px calc(14px + env(safe-area-inset-bottom))}
+ /* antetul lipit de sus, pe toată lățimea */
+ #head,.band{margin-left:-16px;margin-right:-16px;border-width:0;border-radius:0}
+ #head{margin-top:0;margin-bottom:0;padding:18px 16px 8px}
+ .band{padding:6px 16px 14px;border-bottom-width:1px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+ .band.top{padding:20px 16px 16px}
+ /* butonul principal stă deasupra barei */
+ .foot{position:fixed;left:0;right:0;bottom:calc(75px + env(safe-area-inset-bottom));margin:0;border-width:1px 0 0;border-radius:0;z-index:2}
+ body:has(#piesa:not([hidden]):not(.result):not(.view)),body:has(#salvate:not([hidden])){padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+ body.typing .foot{position:static;margin:0 -16px 12px}
+ #piesa.result #tabBand{display:block;order:1}
+ #piesa.result #colL>#tabBand{display:block}
+ #piesa.result #head{margin-top:0}
+ #piesa.result #finCard:not([hidden]){margin:0 0 12px}
+}
+@media (min-width:640px){
+ #piesa.result #tabBand,#piesa.view #tabBand{display:block}
+ #head{margin-top:18px}
+}
+nav button *{pointer-events:none}
+.ct #matBtn,.ct #opt{color:#9cc0ff;background:none;padding:0 2px}.ct #opt.on{color:#fff}
+#toolLine{display:none}#f{width:calc(100% - 24px)}
+@media (max-width:639px){body>nav button{padding:4px 8px}}
+#goBar #go{margin:0}
