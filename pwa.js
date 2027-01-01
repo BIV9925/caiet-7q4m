@@ -1,5 +1,5 @@
 'use strict';
-const VERSION="2.0-web1";
+const VERSION="2.1-web1";
 // ---------- PDF ----------
 let pdfFile=null;
 async function offerPdf(name,html){try{const blob=await buildPdf(html);pdfFile=new File([blob],name.replace(/[\\/:*?"<>|]+/g,"-")+".pdf",{type:"application/pdf"});
@@ -11,7 +11,7 @@ $("pieces").addEventListener("click",e=>{if(e.target.dataset.pick!==undefined||e
 $("selall").addEventListener("click",dropPdf);$("lang").addEventListener("click",dropPdf);
 
 // ---------- ciorna: iOS închide aplicațiile din fundal ----------
-const keepDraft=()=>{try{readForm();stash();drafts[PART.type]=PART;Store.write("draft.json",JSON.stringify({type:PART.type,drafts}))}catch(e){console.error(e)}};
+const keepDraft=()=>{try{readForm();stash();drafts[dk(PART)]=PART;Store.write("draft.json",JSON.stringify({type:dk(PART),drafts}))}catch(e){console.error(e)}};
 addEventListener("pagehide",keepDraft);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")keepDraft()});
 {const d=load("draft.json",null),secOk=s=>s&&Array.isArray(s.L)&&s.L.length>=2&&s.L.length<=9&&s.L.every(v=>v===null||Number.isFinite(v))&&["A","S"].every(k=>Array.isArray(s[k])&&s[k].length===s.L.length-1&&s[k].every(Number.isFinite))&&Array.isArray(s.V);
  const ok=(p,t)=>p&&p.type===t&&typeof p.name==="string"&&validHead(p)&&secOk(p)&&Array.isArray(p.E)&&p.E.length<=4&&p.E.every(e=>e&&typeof e.on==="string"&&Number.isFinite(e.a))&&(t==="profile"||(secOk(p.c)&&secOk(p.l)&&["c","l"].includes(p.side)));

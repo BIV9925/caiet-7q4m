@@ -1,7 +1,7 @@
 'use strict';
 // La fiecare versiune nouă se schimbă numele de aici și VERSION din pwa.js.
-const CACHE="caiet-2.0-web1";
-const FILES=["./","app.css","ios.css","web.js","lang.js","data.js","core.js","ui.js","pwa.js","pdf.js","jspdf.umd.min.js","font-regular.ttf","font-bold.ttf","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+const CACHE="caiet-2.1-web1";
+const FILES=["./","app.css","ios.css","web.js","lang.js","data.js","core.js","ui.js","pwa.js","draw.js","pdf.js","jspdf.umd.min.js","font-regular.ttf","font-bold.ttf","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 // Totul sau nimic: dacă un fișier nu se poate descărca, rămâne versiunea veche.
 self.addEventListener("install",e=>e.waitUntil((async()=>{
  const got=await Promise.all(FILES.map(async f=>{const r=await fetch(f,{cache:"reload",credentials:"same-origin"});if(!r.ok||r.redirected)throw new Error(f);return [f,r]}));

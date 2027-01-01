@@ -13,13 +13,14 @@
 <section id="piesa">
 <div id="colL">
 <div id="head"><button id="backEd" aria-label="Înapoi">◀</button><button id="closeV" aria-label="Închide">✕</button><input id="name" data-ph="namePh"><button id="save" class="main" data-i18n="save"></button><button id="new" data-i18n="newShort"></button></div>
-<div class="row seg"><button id="secP" data-i18n="secProfile"></button><button id="secN" data-i18n="secPanel"></button></div>
+<div class="row seg"><button id="secP" data-i18n="secProfile"></button><button id="secN" data-i18n="secPanel"></button><button id="secD" data-i18n="secDraw"></button></div>
 <button id="matBtn" class="wide"></button>
 <div class="card" id="matBox" hidden><div class="row"><select id="mat"></select><select id="th"></select></div>
 <select id="dim" class="wide"><option value="flat" data-i18n="flat"></option><option value="out" data-i18n="out"></option></select>
 <select id="mode" class="wide"><option value="int" data-i18n="int"></option><option value="bend" data-i18n="bendm"></option></select></div>
 <div class="card" id="finCard" hidden><h2 data-i18n="finished"></h2><div class="row" id="meas"><button data-m="flat" data-i18n="mFlat"></button><button data-m="out" data-i18n="mOut"></button><button data-m="in" data-i18n="mIn"></button></div><svg id="fin"></svg><svg id="fin2" style="margin-top:8px;display:none"></svg><small id="mnote" data-i18n="mBoth" hidden></small></div>
 <div class="card" id="dimsCard"><div id="psides" hidden><small data-i18n="panelHelp"></small><div class="row"><button id="sdC" data-i18n="sideC"></button><button id="sdL" data-i18n="sideL"></button></div></div><h2 data-i18n="dims"></h2><small data-i18n="sideHelp"></small><div class="th"><span data-i18n="hSide"></span><span data-i18n="hMm"></span><span data-i18n="hAng"></span><span data-i18n="hDir"></span></div><div id="tb"></div><div class="row"><button id="add" class="dashed" data-i18n="addSide"></button><button id="opt" data-i18n="opts"></button></div></div>
+<div class="card" id="drawCard" hidden><div class="row seg"><button id="inOut" data-i18n="mOut"></button><button id="inIn" data-i18n="mIn"></button></div><small data-i18n="drawHelp"></small><svg id="pad" role="img" aria-label="2D"></svg><div id="dMsg" class="warn" role="status"></div><div class="row" id="dEdit" hidden><label id="dLab" for="dVal"></label><input id="dVal" inputmode="decimal"><button id="dDir"></button><button id="dOk" class="main">OK</button></div><div class="row" id="dBtns"><button id="dUndo" data-i18n="undo"></button><button id="dFlip" data-i18n="flipPiece"></button><button id="dClear" data-i18n="clearAll"></button></div></div>
 <div class="card" id="endsCard"><h2 data-i18n="ends"></h2><div id="en"></div><div class="row"><button id="eadd" data-i18n="addEnd"></button><button id="edel" data-i18n="delEnd"></button></div></div>
 <button id="go" class="main wide big" data-i18n="calc"></button>
 <div id="msg" role="status"></div>
@@ -55,5 +56,5 @@
 <p><small data-i18n="keep">Datele stau în dosarul aplicației. La dezinstalare se șterg, deci fă din când în când o copie de siguranță.</small></p>
 <div class="row"><small id="ver"></small><button id="upd" data-i18n="updBtn"></button></div>
 </section>
-<script src="web.js"></script><script src="lang.js"></script><script src="data.js"></script><script src="core.js"></script><script src="jspdf.umd.min.js"></script><script src="pdf.js"></script><script src="ui.js"></script><script src="pwa.js"></script>
+<script src="web.js"></script><script src="lang.js"></script><script src="data.js"></script><script src="core.js"></script><script src="jspdf.umd.min.js"></script><script src="pdf.js"></script><script src="ui.js"></script><script src="pwa.js"></script><script src="draw.js"></script>
 </body></html>

@@ -61,7 +61,7 @@ b.w,.warn{color:#ffb347}#msg:not(:empty){margin:8px 0;padding:10px 12px;border-r
 .stp{display:flex;gap:8px;align-items:center}.stp>div{flex:1;min-width:0}.mv{display:flex;gap:4px}.mv button{width:44px;height:44px;padding:0}.mv button:disabled{opacity:.3}
 b.bad{color:#ff8a75}textarea{font:inherit;background:#222b35;color:inherit;border:1px solid #364452;border-radius:10px;padding:10px;resize:vertical}
 .mk{color:#ffb347!important}
-#piesa.view .seg,#piesa.view #matBtn,#piesa.view #matBox,#piesa.view #dimsCard,#piesa.view #endsCard,#piesa.view #go,#piesa.view #save,#piesa.view #new,#piesa.view #edit,#piesa.view #auto,#piesa.view #cPer,#piesa.view #c3d,#piesa.view #backEd{display:none!important}
+#piesa.view .seg,#piesa.view #matBtn,#piesa.view #matBox,#piesa.view #dimsCard,#piesa.view #drawCard,#piesa.view #endsCard,#piesa.view #go,#piesa.view #save,#piesa.view #new,#piesa.view #edit,#piesa.view #auto,#piesa.view #cPer,#piesa.view #c3d,#piesa.view #backEd{display:none!important}
 #piesa.view #closeV,#piesa.view #vbtns{display:block}#piesa.view #name{background:none;border:0}
 @media (min-width:640px){#head,#colR{min-width:0}}
 @media (max-width:639px){
@@ -96,3 +96,8 @@ b.bad{color:#ff8a75}textarea{font:inherit;background:#222b35;color:inherit;borde
 @media (min-width:640px){#cSim{order:1}#cOrd{order:2}#cNote{order:3}#c3d{order:4}#cPer{order:5}#res>small{order:6}}
 @media (min-width:1100px){#c3d{order:2}#cOrd{order:3}#cNote{order:4}}
 @media (max-width:639px){#piesa.view.result #res>small{order:9}}
+/* desen */
+#pad{aspect-ratio:340/300;touch-action:manipulation;user-select:none;-webkit-user-select:none;margin:8px 0}
+#dEdit{align-items:center}#dEdit[hidden]{display:none}#dEdit label{flex:0 0 auto}#dEdit button{flex:0 0 auto}#dBtns button{padding:10px 4px;font-size:14px}
+#piesa.draw:not(.result) #finCard{display:none}
+@media (min-width:640px){#colL>#drawCard{order:2}}
