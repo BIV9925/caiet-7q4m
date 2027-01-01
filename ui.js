@@ -17,7 +17,7 @@ const NOMINAL=200,SEC=["L","V","A","S","P"];let VAR=[];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const sideName=k=>tr(k==="c"?"sideC":"sideL");
 const S0=load("settings.json",{});
-const settings={brand:String(S0.brand||""),model:String(S0.model||""),lang:LANGS.includes(S0.lang)?S0.lang:"ro",comp:S0.comp>=0&&S0.comp<=2?+S0.comp:.93,view:Array.isArray(S0.view)&&S0.view.length===2&&S0.view.every(Number.isFinite)?S0.view:null,width:{},own:{p:{},d:{}},extra:{p:[],d:[]}};
+const settings={brand:String(S0.brand||""),model:String(S0.model||""),lang:LANGS.includes(S0.lang)?S0.lang:"ro",comp:S0.comp>=0&&S0.comp<=2?+S0.comp:.93,measure:["flat","out","in"].includes(S0.measure)?S0.measure:null,view:Array.isArray(S0.view)&&S0.view.length===2&&S0.view.every(Number.isFinite)?S0.view:null,width:{},own:{p:{},d:{}},extra:{p:[],d:[]}};
 if(S0.own){Object.assign(settings.own.p,S0.own.p);Object.assign(settings.own.d,S0.own.d)}
 let pieces=load("pieces.json",[]);if(!Array.isArray(pieces))pieces=[];
 let drafts={profile:blank("profile"),panel:blank("panel")},PART=drafts.profile,RES=[],STEPS=[],picked=new Set(),FLAT=[],T=[],seq=null,dieFor=[],force={},step=0,anim=0,yaw=-.6,pitch=.4,done3=false,drag=null,kind="p";
@@ -72,9 +72,21 @@ function valid(p){if(!validHead(p))return false;if(p.type==="panel")return valid
 function preview(){const panel=PART.type==="panel",secs=panel?["c","l"].map(k=>k===PART.side?PART:PART[k]):[PART],out=[];
  for(const s of secs){const o=clone(Object.fromEntries(SEC.map(k=>[k,s[k]||[]])));tidy(o);
   if(o.L.filter(l=>l!==null).length<2||o.L.some(l=>l!==null&&!(l>0&&l<=3000))||!o.A.every(a=>a>0&&a<=180))continue;
-  out.push({FLAT:o.L.map(l=>l??NOMINAL),T:o.A.map((a,i)=>o.S[i]*(180-a)),VAR:o.L.map((_,i)=>i).filter(i=>o.V[i])})}
+  const full=o.L.map(l=>l??NOMINAL);out.push({L:o.L,FLAT:PART.dim==="out"?toFlat(full,o.A,PART.th,radius(PART.th,PART.mat)):full,T:o.A.map((a,i)=>o.S[i]*(180-a)),VAR:o.L.map((_,i)=>i).filter(i=>o.V[i])})}
  $("finCard").hidden=!out.length;drawFin(out)}
-function drawFin(list){$("fin").innerHTML="";$("fin2").style.display=list.length>1?"":"none";
+// cotele de pe profil: desfășurată, exterior sau interior; la capete și la Z se văd amândouă
+const measureView=()=>settings.measure||PART.dim;
+function measures(r,mode){if(mode==="flat")return null;const t=PART.th,rad=radius(t,PART.mat);let two=false;
+ const lb=r.FLAT.map((f,i)=>{if(r.VAR.includes(i))return "↔";const b=[i-1,i].filter(j=>j>=0&&j<r.T.length),ang=j=>Math.min(Math.abs(r.T[j]),90)*R;
+  const ext=PART.dim==="out"&&r.L[i]!=null?r.L[i]:f+b.reduce((u,j)=>u+(2*Math.tan(ang(j)/2)*(rad+t)-Math.abs(r.T[j])*R*(rad+.44*t))/2,0);
+  const int=ext-b.reduce((u,j)=>u+t*Math.tan(ang(j)/2),0),n=v=>+v.toFixed(1);
+  if(b.length<2||Math.sign(r.T[b[0]])!==Math.sign(r.T[b[1]])){two=true;return n(ext)+" / "+n(ext-t*Math.tan(ang(b[0])/2))}
+  return n(mode==="out"?ext:int)});
+ return {lb,two}}
+let finList=[];
+function drawFin(list){finList=list;const mode=measureView();let two=false;$("fin").innerHTML="";$("fin2").style.display=list.length>1?"":"none";
+ for(const b of $("meas").children)b.classList.toggle("main",b.dataset.m===mode);
+ list.forEach(r=>{const m=measures(r,mode);r.LB=m&&m.lb;two=two||!!(m&&m.two)});$("mnote").hidden=!two;
  list.forEach((r,i)=>{const el=$(i?"fin2":"fin"),d=profileSVG(r,true);el.setAttribute("viewBox",d.vb);el.innerHTML=d.body})}
 function hideResults(){cancelAnimationFrame(anim);$("res").hidden=true;$("msg").textContent="";seq=null;T=[];FLAT=[];RES=[];STEPS=[]}
 const onList=e=>[...new Set(e.on.toUpperCase().split(/[^A-J]+/).filter(Boolean))].map(c=>N.indexOf(c)).filter(j=>j>=0&&j<FLAT.length);
@@ -138,7 +150,7 @@ const txt=(x,y,t,s,c="#7fd1ff")=>`<text x="${x}" y="${-y}" font-size="${s}" fill
 function view(el,x0,y0,x1,y1,body){el.setAttribute("viewBox",`${x0} ${-y1} ${x1-x0} ${y1-y0}`);el.innerHTML=body}
 function profileSVG(r,dark){const {FLAT:F,T:Tn,VAR:V}=r,p=points(F,Tn),x=p.map(q=>q[0]),y=p.map(q=>q[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y),s=Math.max(w,h*1.3)/100||1;
  const C=dark?{line:"#e9eef3",v:"#ffb347",t:"#8fd0ff",bg:"#1f2b37"}:{line:"#111",v:"#b7791f",t:"#0c447c",bg:"#eef3f8"};
- const label=i=>N[i]+" "+(V.includes(i)?"↔":F[i]);
+ const label=i=>N[i]+" "+(V.includes(i)?"↔":r.LB?r.LB[i]:F[i]);
  let b="",lb="",x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);
  F.forEach((l,i)=>{const a=p[i],c=p[i+1],v=V.includes(i),dx=c[0]-a[0],dy=c[1]-a[1],d=Math.hypot(dx,dy)||1;
   b+=line([a,c],`stroke="${v?C.v:C.line}" stroke-width="${1.3*s}" stroke-linecap="round"${v?` stroke-dasharray="${3*s} ${2.5*s}"`:""}`);
@@ -263,6 +275,7 @@ $("lang").onclick=()=>{if($("msg").textContent===tr("working"))return;readForm()
 lang=LANGS.indexOf(settings.lang);applyLang();
 $("th").innerHTML=THICK.map(t=>`<option value="${t}">${t} mm</option>`).join("");
 $("go").onclick=calculate;
+$("meas").onclick=e=>{const m=e.target.dataset.m;if(m){settings.measure=m;saveSettings();drawFin(finList)}};
 const typed=e=>{if(e.target.closest("#tb")||e.target.id==="dim"){readForm();preview()}};
 $("piesa").addEventListener("input",typed);$("piesa").addEventListener("change",typed);
 $("piesa").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();calculate()}});

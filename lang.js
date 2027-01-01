@@ -152,4 +152,8 @@ const LANG={"tabPart":["Piesă","Part","Product"],
 "noGauge":["fără opritor: cuțitul intră în îndoirea existentă","no back gauge: the punch seats in the existing bend","zonder aanslag: het stempel valt in de bestaande zetting"],
 "flip3d":["⇅ Răstoarnă","⇅ Flip over","⇅ Omkeren"],
 "turn3d":["⟳ Rotește 90°","⟳ Turn 90°","⟳ Draai 90°"],
-"resHint":["Scrie cotele și apasă Calculează. Aici apar simulatorul, pașii și 3D-ul.","Type the dimensions and press Calculate. The simulator, steps and 3D appear here.","Vul de maten in en druk op Berekenen. Hier verschijnen de simulator, de stappen en 3D."]};
+"resHint":["Scrie cotele și apasă Calculează. Aici apar simulatorul, pașii și 3D-ul.","Type the dimensions and press Calculate. The simulator, steps and 3D appear here.","Vul de maten in en druk op Berekenen. Hier verschijnen de simulator, de stappen en 3D."],
+"mFlat":["Desfășurată","Flat","Uitslag"],
+"mOut":["Exterior","Outside","Buiten"],
+"mIn":["Interior","Inside","Binnen"],
+"mBoth":["Două cote la capete și la Z: până după îndoire / până în îndoire.","Two sizes on ends and Z sides: past the bend / up to the bend.","Twee maten bij uiteinden en Z-zijden: tot voorbij de zetting / tot aan de zetting."]};

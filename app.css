@@ -49,3 +49,4 @@ b.w,.warn{color:#ffb347}#msg:not(:empty){margin:8px 0;padding:10px 12px;border-r
  #cSim{order:1}#c3d{order:2}#cOrd{order:3}#cPer{order:4}
  #sim,#iso{height:440px}
 }
+#meas button{padding:8px 2px;font-size:14px}
