@@ -7,54 +7,60 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Caiet">
 <title>Caiet</title><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="ios.css"></head><body>
-<nav><button id="lang" aria-label="Limbă / Language / Taal"></button><button data-tab="piesa" class="on" data-i18n="tabPart">Piesă</button><button data-tab="salvate" data-i18n="tabSaved">Salvate</button><button data-tab="setari" data-i18n="tabSet">Setări</button></nav>
+<nav><button data-tab="piesa" class="on" data-i18n="tabPart"></button><button data-tab="salvate" data-i18n="tabSaved"></button><button data-tab="setari" data-i18n="tabSet"></button></nav>
 <div class="card" id="install" hidden><h2 data-i18n="installT"></h2><p data-i18n="installB"></p><button id="insHide" class="wide" data-i18n="hide"></button></div>
 
 <section id="piesa">
 <div id="colL">
-<div id="head"><button id="backEd" aria-label="Înapoi">◀</button><button id="closeV" aria-label="Închide">✕</button><input id="name" data-ph="namePh"><button id="save" class="main" data-i18n="save"></button><button id="new" data-i18n="newShort"></button></div>
-<div class="row seg"><button id="secP" data-i18n="secProfile"></button><button id="secN" data-i18n="secPanel"></button><button id="secD" data-i18n="secDraw"></button></div>
-<button id="matBtn" class="wide"></button>
+<div id="head"><button id="backEd" aria-label="Înapoi">◀</button><button id="closeV" aria-label="Închide">✕</button><input id="name" data-ph="namePh"><button id="new" data-i18n="newShort"></button><button id="save" data-i18n="save"></button></div>
+<div class="seg" id="typeSeg"><button id="secP" data-i18n="secProfile"></button><button id="secN" data-i18n="secPanel"></button></div>
+<div class="seg" id="psides" hidden><button id="sdC" data-i18n="sideC"></button><button id="sdL" data-i18n="sideL"></button></div>
+<button id="matBtn"></button>
 <div class="card" id="matBox" hidden><div class="row"><select id="mat"></select><select id="th"></select></div>
-<select id="dim" class="wide"><option value="flat" data-i18n="flat"></option><option value="out" data-i18n="out"></option></select>
+<select id="dim" class="wide"><option value="flat" data-i18n="flat"></option><option value="out" data-i18n="out"></option><option value="in" data-i18n="dimIn"></option></select>
 <select id="mode" class="wide"><option value="int" data-i18n="int"></option><option value="bend" data-i18n="bendm"></option></select></div>
-<div class="card" id="finCard" hidden><h2 data-i18n="finished"></h2><div class="row" id="meas"><button data-m="flat" data-i18n="mFlat"></button><button data-m="out" data-i18n="mOut"></button><button data-m="in" data-i18n="mIn"></button></div><svg id="fin"></svg><svg id="fin2" style="margin-top:8px;display:none"></svg><small id="mnote" data-i18n="mBoth" hidden></small></div>
-<div class="card" id="dimsCard"><div id="psides" hidden><small data-i18n="panelHelp"></small><div class="row"><button id="sdC" data-i18n="sideC"></button><button id="sdL" data-i18n="sideL"></button></div></div><h2 data-i18n="dims"></h2><small data-i18n="sideHelp"></small><div class="th"><span data-i18n="hSide"></span><span data-i18n="hMm"></span><span data-i18n="hAng"></span><span data-i18n="hDir"></span></div><div id="tb"></div><div class="row"><button id="add" class="dashed" data-i18n="addSide"></button><button id="opt" data-i18n="opts"></button></div></div>
-<div class="card" id="drawCard" hidden><div class="row seg"><button id="inOut" data-i18n="mOut"></button><button id="inIn" data-i18n="mIn"></button></div><small data-i18n="drawHelp"></small><svg id="pad" role="img" aria-label="2D"></svg><div id="dMsg" class="warn" role="status"></div><div class="row" id="dEdit" hidden><label id="dLab" for="dVal"></label><input id="dVal" inputmode="decimal"><button id="dDir"></button><button id="dOk" class="main">OK</button></div><div class="row" id="dBtns"><button id="dUndo" data-i18n="undo"></button><button id="dFlip" data-i18n="flipPiece"></button><button id="dClear" data-i18n="clearAll"></button></div></div>
-<div class="card" id="endsCard"><h2 data-i18n="ends"></h2><div id="en"></div><div class="row"><button id="eadd" data-i18n="addEnd"></button><button id="edel" data-i18n="delEnd"></button></div></div>
+<div class="card" id="finCard" hidden><div class="row" id="meas"><button data-m="flat" data-i18n="mFlat"></button><button data-m="out" data-i18n="mOut"></button><button data-m="in" data-i18n="mIn"></button></div><svg id="fin"></svg><svg id="fin2" style="margin-top:8px;display:none"></svg><small id="mnote" data-i18n="mBoth" hidden></small></div>
+<div id="editCard">
+<div id="padBox"><div id="padBar"><button id="dDraw" aria-pressed="false"></button><button id="dUndo" aria-label="Undo">↶</button></div><svg id="pad" role="img" aria-label="2D"></svg></div>
+<div id="dMsg" class="warn" role="status"></div>
+<div class="row" id="dBtns" hidden><button id="dFlip" data-i18n="flipPiece"></button><button id="dClear" data-i18n="clearAll"></button></div>
+<div id="chipRow"><div id="chips"></div><button id="add" aria-label="+">+</button></div>
+<div id="tb"></div>
+</div>
+<div id="endsCard"><div id="en"></div><div class="row"><button id="eadd" data-i18n="addEnd"></button><button id="edel" data-i18n="delEnd"></button></div></div>
 <button id="go" class="main wide big" data-i18n="calc"></button>
 <div id="msg" role="status"></div>
 <div id="vbtns"><button id="copyV" class="main wide big" data-i18n="copyMod"></button><button id="delV" class="wide" data-i18n="del"></button></div>
-
 </div>
 <div id="colR">
-<div id="tabs"><button data-rt="prof" data-i18n="tProf"></button><button data-rt="ord" data-i18n="tSteps"></button><button data-rt="sim" data-i18n="tSim"></button><button data-rt="3d">3D</button></div>
+<div id="tabs" class="seg"><button data-rt="sim" data-i18n="tMach"></button><button data-rt="3d">3D</button><button data-rt="prof" data-i18n="tProf"></button></div>
 <div id="res" hidden>
-<div class="card" id="cOrd"><div class="chead"><h2 data-i18n="orderT"></h2><button id="edit"></button></div><div id="ord"></div><button id="auto" class="wide" data-i18n="autoOrd" hidden></button></div>
-<div class="card" id="cNote"><h2 data-i18n="noteT"></h2><textarea id="note" rows="3" maxlength="1000" data-ph="notePh" class="wide"></textarea></div>
-<div class="card" id="cSim"><h2 data-i18n="simt"></h2><svg id="sim"></svg><input id="f" type="range" min="0" max="100" value="0" aria-label="cursa">
-<div class="row"><button id="prev" data-i18n="back"></button><button id="play" class="main" data-i18n="bendBtn"></button><button id="next" data-i18n="fwd"></button></div><div id="info"></div></div>
-<div class="card" id="c3d"><h2 data-i18n="part3d"></h2><svg id="iso" role="img" aria-label="3D"></svg><small data-i18n="drag"></small><div class="row"><button id="v3" data-i18n="view0"></button><button id="vf" data-i18n="viewDone"></button></div><div class="row"><button id="vflip" data-i18n="flip3d"></button><button id="vturn" data-i18n="turn3d"></button></div></div>
-<div class="card" id="cPer"><h2 data-i18n="perT"></h2><div id="per"></div></div>
-<small data-i18n="disc"></small>
+<div class="card" id="cSim"><svg id="sim"></svg><input id="f" type="range" min="0" max="100" value="0" aria-label="cursa">
+<div class="row" id="ctl"><button id="prev" aria-label="◀">◀</button><button id="play" class="main big"></button><button id="next" aria-label="▶">▶</button></div><div id="info"></div></div>
+<div class="card" id="c3d"><svg id="iso" role="img" aria-label="3D"></svg><small data-i18n="drag"></small><div class="row"><button id="v3" data-i18n="view0"></button><button id="vf" data-i18n="viewDone"></button></div><div class="row"><button id="vflip" data-i18n="flip3d"></button><button id="vturn" data-i18n="turn3d"></button></div></div>
+<div id="cOrd"><div class="chead"><small id="toolLine"></small><button id="edit"></button></div><div id="ord"></div><button id="auto" class="wide" data-i18n="autoOrd" hidden></button></div>
+<div id="cNote"><textarea id="note" rows="2" maxlength="1000" data-ph="notePh" class="wide"></textarea></div>
+<details class="card" id="cPer"><summary data-i18n="perT"></summary><div id="per"></div></details>
+<small data-i18n="disc" id="disc"></small>
 </div>
 <div id="hint" data-i18n="resHint"></div>
 </div>
 </section>
 
-<section id="salvate" hidden><h2 data-i18n="savedT">Piese salvate</h2><input id="qp" data-ph="searchName" class="wide" type="search" placeholder="Caută după nume…"><div class="row"><button id="selall" data-i18n="selAll"></button><button id="pdf" class="main"></button></div><div id="pst" role="status"></div><button id="pdfgo" class="wide main" hidden></button><div id="pieces"></div></section>
+<section id="salvate" hidden><h1 data-i18n="savedT"></h1><input id="qp" data-ph="searchName" class="wide" type="search"><div id="pieces"></div>
+<button id="pick" class="wide" data-i18n="mkPdf"></button><div id="pickRow" class="row" hidden><button id="selall" data-i18n="selAll"></button><button id="pdf" class="main"></button></div><div id="pst" role="status"></div><button id="pdfgo" class="wide main" hidden></button></section>
 
-<section id="setari" hidden>
-<h2 data-i18n="machine">Mașina (opțional)</h2><div class="row"><input id="brand" data-ph="brand" placeholder="marcă"><input id="model" data-ph="model" placeholder="model"></div>
-<h2 data-i18n="compL"></h2><input id="comp" class="wide" inputmode="decimal" aria-label="k">
-<h2 data-i18n="toolsT">Cuțite și matrițe</h2><p><small data-i18n="toolsHelp">Alege pentru fiecare: nu am, în depozit sau montat. Codurile și unghiurile sunt din catalogul Trumpf; contururile sunt aproximate.</small></p>
-<div class="row"><button id="kp" class="main" data-i18n="punches">Cuțite</button><button id="kd" data-i18n="dies">Matrițe</button></div>
-<input id="qt" data-ph="searchTool" class="wide" type="search" placeholder="Caută cod, unghi, V, înălțime…"><label><input type="checkbox" id="mine"> <span data-i18n="mine">doar ale mele</span></label><div id="tools"></div>
-<h2 data-i18n="dbT">Baza de scule și copie de siguranță</h2>
-<p><span data-i18n="impL">Importă (bază de scule sau copie de siguranță, .json):</span><br><input type="file" id="imp" accept=".json,application/json"></p>
-<div class="row"><button id="expdb" data-i18n="expT">Exportă sculele</button><button id="expall" data-i18n="expB">Copie de siguranță</button></div><div id="ist" role="status"></div>
-<p><small data-i18n="keep">Datele stau în dosarul aplicației. La dezinstalare se șterg, deci fă din când în când o copie de siguranță.</small></p>
+<section id="setari" hidden><h1 data-i18n="tabSet"></h1>
+<details class="card"><summary data-i18n="machine"></summary><div class="row"><input id="brand" data-ph="brand"><input id="model" data-ph="model"></div><p><small data-i18n="compL"></small></p><input id="comp" class="wide" inputmode="decimal" aria-label="k"></details>
+<details class="card"><summary data-i18n="toolsT"></summary><p><small data-i18n="toolsHelp"></small></p>
+<div class="row"><button id="kp" class="main" data-i18n="punches"></button><button id="kd" data-i18n="dies"></button></div>
+<input id="qt" data-ph="searchTool" class="wide" type="search"><label><input type="checkbox" id="mine"> <span data-i18n="mine"></span></label><div id="tools"></div></details>
+<details class="card"><summary data-i18n="dbT"></summary>
+<p><span data-i18n="impL"></span><br><input type="file" id="imp" accept=".json,application/json"></p>
+<div class="row"><button id="expdb" data-i18n="expT"></button><button id="expall" data-i18n="expB"></button></div><div id="ist" role="status"></div>
+<p><small data-i18n="keep"></small></p></details>
+<button id="lang" class="wide" aria-label="Limbă / Language / Taal"></button>
 <div class="row"><small id="ver"></small><button id="upd" data-i18n="updBtn"></button></div>
 </section>
-<script src="web.js"></script><script src="lang.js"></script><script src="data.js"></script><script src="core.js"></script><script src="jspdf.umd.min.js"></script><script src="pdf.js"></script><script src="ui.js"></script><script src="pwa.js"></script><script src="draw.js"></script>
+<script src="web.js"></script><script src="lang.js"></script><script src="data.js"></script><script src="core.js"></script><script src="jspdf.umd.min.js"></script><script src="pdf.js"></script><script src="ui.js"></script><script src="editor.js"></script><script src="pwa.js"></script>
 </body></html>

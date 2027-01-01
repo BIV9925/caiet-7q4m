@@ -19,7 +19,8 @@ async function buildPdf(html){
  function drawing(svg,x,y0,w,h){const [vx,vy,vw,vh]=svg.getAttribute("viewBox").split(" ").map(Number),k=Math.min(w/vw,h/vh),ox=x+(w-vw*k)/2-vx*k,oy=y0+(h-vh*k)/2-vy*k,X=v=>ox+v*k,Y=v=>oy+v*k;
   pdf.setLineCap("round");pdf.setLineJoin("round");
   for(const el of svg.children){const fill=el.getAttribute("fill");
-   if(el.localName==="path"){const p=el.getAttribute("d").replace(/[MZ]/g,"").split("L").map(s=>s.trim().split(/\s+/).map(Number));pdf.setDrawColor(el.getAttribute("stroke"));pdf.setLineWidth(num(el,"stroke-width")*k);
+   if(el.localName==="path"){const p=el.getAttribute("d").replace(/[MZ]/g,"").split("L").map(s=>s.trim().split(/\s+/).map(Number));
+    if(fill&&fill!=="none"){pdf.setFillColor(fill);pdf.lines(p.slice(1).map((q,i)=>[(q[0]-p[i][0])*k,(q[1]-p[i][1])*k]),X(p[0][0]),Y(p[0][1]),[1,1],"F",true);continue}pdf.setDrawColor(el.getAttribute("stroke"));pdf.setLineWidth(num(el,"stroke-width")*k);
     const dash=el.getAttribute("stroke-dasharray");pdf.setLineDashPattern(dash?dash.split(/[\s,]+/).map(v=>+v*k):[],0);
     for(let i=1;i<p.length;i++)pdf.line(X(p[i-1][0]),Y(p[i-1][1]),X(p[i][0]),Y(p[i][1]));pdf.setLineDashPattern([],0)}
    else if(el.localName==="rect"){pdf.setFillColor(fill);const r=num(el,"rx")*k;pdf.roundedRect(X(num(el,"x")),Y(num(el,"y")),num(el,"width")*k,num(el,"height")*k,r,r,"F")}

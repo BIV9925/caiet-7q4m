@@ -14,14 +14,14 @@ const emptySec=()=>({O:null,L:[null,null,null,null,null],V:[],P:[],A:[90,90,90,9
 const blank=type=>type==="panel"?{type,name:"",note:"",mat:"sendzimir",th:1.5,dim:"flat",mode:"int",side:"c",...emptySec(),E:[],c:emptySec(),l:emptySec()}
  :{type:"profile",name:"",note:"",O:null,mat:"sendzimir",th:1.5,dim:"flat",mode:"int",L:[null,null,null],V:[],P:[],A:[90,90],S:[-1,-1],E:[]};
 const NOMINAL=200,SEC=["L","V","A","S","P","O"];let VAR=[];
-const dk=p=>p.draw?"draw":p.type;
+const dk=p=>p.type;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const sideName=k=>tr(k==="c"?"sideC":"sideL");
 const S0=load("settings.json",{});
 const settings={brand:String(S0.brand||""),model:String(S0.model||""),lang:LANGS.includes(S0.lang)?S0.lang:"ro",comp:S0.comp>=0&&S0.comp<=2?+S0.comp:.93,measure:["flat","out","in"].includes(S0.measure)?S0.measure:null,view:Array.isArray(S0.view)&&S0.view.length===2&&S0.view.every(Number.isFinite)?S0.view:null,width:{},own:{p:{},d:{}},extra:{p:[],d:[]}};
 if(S0.own){Object.assign(settings.own.p,S0.own.p);Object.assign(settings.own.d,S0.own.d)}
 let pieces=load("pieces.json",[]);if(!Array.isArray(pieces))pieces=[];
-let editing=false,viewing=null,back=null,showOpt=false;
+let editing=false,viewing=null,back=null,showOpt=false,picking=false,sel=0;
 let drafts={profile:blank("profile"),panel:blank("panel")},PART=drafts.profile,RES=[],STEPS=[],picked=new Set(),FLAT=[],T=[],seq=null,dieFor=[],force={},step=0,anim=0,yaw=-.6,pitch=.4,done3=false,drag=null,kind="p";
 
 // ---------- scule ----------
@@ -43,25 +43,21 @@ function toolList(){const q=$("qt").value.trim().toLowerCase(),list=kind==="p"?P
 
 // ---------- editor ----------
 const shown=a=>PART.mode==="int"?a:+(180-a).toFixed(2);
-function form(){const panel=PART.type==="panel",dr=!!PART.draw;$("piesa").classList.toggle("draw",dr);$("drawCard").hidden=!dr;$("dimsCard").hidden=dr;$("dim").hidden=$("mode").hidden=dr;if(dr)PART.mode="int";$("secD").classList.toggle("main",dr);$("secP").classList.toggle("main",!panel&&!dr);$("secN").classList.toggle("main",panel);
- $("psides").hidden=!panel;$("endsCard").hidden=panel;$("sdC").classList.toggle("main",PART.side==="c");$("sdL").classList.toggle("main",PART.side==="l");
- $("name").value=PART.name;$("mat").value=PART.mat;$("th").value=PART.th;$("dim").value=PART.dim;$("mode").value=PART.mode;
- const n=PART.L.length;
- const more=showOpt||(PART.P||[]).some(Boolean);$("opt").classList.toggle("main",more);
- $("tb").innerHTML=(dr?[]:PART.L).map((l,i)=>{const mid=i>0&&i<n-1,v=mid&&(PART.V||[])[i],b=i<PART.A.length;
-  return `<div class="side${v?" var":""}"><span class="badge">${N[i]}</span><input inputmode="decimal" data-l="${i}" value="${l??""}" placeholder="${v?tr("varPh"):"mm"}" aria-label="${tr("side")} ${N[i]}">`+
-  (b?`<input inputmode="decimal" data-a="${i}" value="${shown(PART.A[i])}" aria-label="${tr("bendN")} ${N[i]}–${N[i+1]}"><select data-s="${i}" aria-label="${tr("dir")}"><option value="-1"${PART.S[i]<0?" selected":""}>▼ down</option><option value="1"${PART.S[i]>0?" selected":""}>▲ up</option></select>`:"<span></span><span></span>")+`</div>`+
-  `<div class="sopt"${more?"":" hidden"}>`+(mid?`<label><input type="checkbox" data-v="${i}"${v?" checked":""}> <small>${tr("variable")}</small></label>`:"")+(b?`<label class="pre"><small>${tr("preAt")}</small><input inputmode="decimal" data-p="${i}" value="${(PART.P||[])[i]?shown(PART.P[i]):""}">°</label>`:"")+`<button data-x="${i}" aria-label="${tr("remove")} ${N[i]}">✕</button></div>`}).join("");
- $("en").innerHTML=PART.E.map((e,i)=>`<div class="row"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||"";$("edel").hidden=!PART.E.length;$("note").value=PART.note||"";matLabel();preview();if(dr&&typeof drawPad==="function")drawPad()}
-function matLabel(){const m=MATERIALS.find(x=>x[0]===PART.mat);$("matBtn").textContent=`${Array.isArray(m[1])?m[1][lang]:m[1]} · ${PART.th} mm · ${tr(PART.draw?(PART.inside?"mIn":"mOut"):PART.dim==="out"?"mOut":"mFlat")}  ▾`}
+function form(){const panel=PART.type==="panel";if(panel)PART.draw=false;
+ $("secP").classList.toggle("on",!panel);$("secN").classList.toggle("on",panel);
+ $("psides").hidden=!panel;$("endsCard").hidden=panel;$("sdC").classList.toggle("on",PART.side==="c");$("sdL").classList.toggle("on",PART.side==="l");
+ $("name").value=PART.name;$("mat").value=PART.mat;$("th").value=PART.th;$("dim").value=PART.inside&&PART.dim==="out"?"in":PART.dim;$("mode").value=PART.mode;
+ $("en").innerHTML=PART.E.map((e,i)=>`<div class="row end"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||"";$("edel").hidden=!PART.E.length;$("note").value=PART.note||"";matLabel();
+ if(typeof editor==="function")editor();preview()}
+function matLabel(){const m=MATERIALS.find(x=>x[0]===PART.mat);$("matBtn").textContent=`${Array.isArray(m[1])?m[1][lang]:m[1]} · ${PART.th} mm · ${tr(PART.dim==="out"?(PART.inside?"mIn":"mOut"):"mFlat")}  ▾`}
 const val=s=>{const v=num(s);return Number.isFinite(v)?v:null};
-function readForm(){PART.name=$("name").value.trim();PART.mat=$("mat").value;PART.th=+$("th").value;PART.dim=$("dim").value;
+function readForm(){PART.name=$("name").value.trim();PART.mat=$("mat").value;PART.th=+$("th").value;setDim($("dim").value);
  const ang=v=>{const a=val(v);return a===null?90:PART.mode==="int"?a:180-a};
- for(const el of document.querySelectorAll("[data-l]"))PART.L[+el.dataset.l]=val(el.value);
- PART.V=PART.L.map((_,i)=>!!document.querySelector(`[data-v="${i}"]`)?.checked);
- for(const el of document.querySelectorAll("[data-a]"))PART.A[+el.dataset.a]=ang(el.value);
- PART.P=PART.A.map((_,i)=>{const el=document.querySelector(`[data-p="${i}"]`),v=el?val(el.value):null;return v===null?null:PART.mode==="int"?v:180-v});
- for(const el of document.querySelectorAll("select[data-s]"))PART.S[+el.dataset.s]=+el.value;
+ keepSizes(()=>{for(const el of document.querySelectorAll("[data-a]"))PART.A[+el.dataset.a]=ang(el.value);
+  for(const el of document.querySelectorAll("select[data-s]"))PART.S[+el.dataset.s]=+el.value});
+ for(const el of document.querySelectorAll("[data-l]")){const i=+el.dataset.l;if(el.value===el.dataset.shown)continue;const v=val(el.value);PART.L[i]=v===null?null:PART.inside?+(v+corr(i)).toFixed(2):v}
+ const V=PART.L.map((_,i)=>!!(PART.V||[])[i]);for(const el of document.querySelectorAll("[data-v]"))V[+el.dataset.v]=el.checked;PART.V=V;
+ const P=PART.A.map((_,i)=>(PART.P||[])[i]??null);for(const el of document.querySelectorAll("[data-p]")){const v=val(el.value);P[+el.dataset.p]=v===null?null:PART.mode==="int"?v:180-v}PART.P=P;
  for(const el of document.querySelectorAll("[data-e]")){const e=PART.E[+el.dataset.e],f=el.dataset.f;e[f]=f==="on"?el.value:f==="s"?+el.value:f==="a"?ang(el.value):val(el.value)}}
 const stash=()=>{if(PART.type==="panel")PART[PART.side]=clone(Object.fromEntries(SEC.map(k=>[k,PART[k]])))};
 function pickSide(s){stash();PART.side=s;PART[s].P??=[];PART[s].O??=null;Object.assign(PART,clone(PART[s]))}
@@ -118,7 +114,7 @@ function use(r){FLAT=r.FLAT;T=r.T;seq=r.seq;dieFor=r.dieFor;VAR=r.VAR}
 function calculate(){cancelAnimationFrame(anim);readForm();const panel=PART.type==="panel";let cut=false,secs=[PART];
  if(panel){stash();cut=["c","l"].map(k=>tidy(PART[k])).some(Boolean);Object.assign(PART,clone(PART[PART.side]));secs=[PART.c,PART.l]}else cut=tidy(PART);
  form();
- if(PART.draw&&PART.L.length<2){hideResults();$("msg").innerHTML=`<b class='w'>${tr("drawMin")}</b>`;return}
+ if(PART.type==="profile"&&PART.L.filter(l=>l!==null).length<2){hideResults();$("msg").innerHTML=`<b class='w'>${tr("drawMin")}</b>`;return}
  if(!valid(PART)){hideResults();const bad=panel?["c","l"].filter(k=>!validSec(PART[k])).map(sideName).join(", ")+": ":"";$("msg").innerHTML=`<b class='w'>${bad}${tr("check")}</b>`;return}
  $("msg").textContent=tr("working");const part=PART;setTimeout(()=>{if(part!==PART)return;run(secs);if(cut)$("msg").innerHTML+="<br>"+tr("trimmed")},30)}
 function run(secs){RES=secs.map((s,i)=>{const key=PART.type==="panel"?"cl"[i]:"p";force[key]??={p:[],d:[]};const r=compute(s,PART,force[key]);r.key=key;return r});
@@ -150,11 +146,19 @@ function stepInfo(steps,x){const {r,n}=steps[x],st=r.seq[n],v=steps[x-1],prev=v&
  return {r,st,g,die,back,bad:!!st.bad,newSide:!!v&&v.r!==r,flip:!!v&&v.r===r&&Math.sign(r.T[prev.i])!==Math.sign(r.T[st.i]),newPunch:!!v&&prev.k!==st.k,newDie:!!v&&v.r.dieFor[prev.i].die!==die,
   bend:N[st.i]+"|"+N[st.i+1],angle:st.pre?+(180-Math.abs(st.T[st.i])).toFixed(2):r.A[st.i],kind:st.pre?tr("preStep"):st.re?tr("reStep"):"",end:g.endA?"A":N[r.FLAT.length-1],where:tr(g.formed?"onBent":"onFlat"),touch:g.y?tr(g.y>0?"above":"below",Math.round(Math.abs(g.y))):""}}
 const shownFor=(head,a)=>head.mode==="int"?a:+(180-a).toFixed(2);
-function order(){const li=ends().map(e=>`<li>${tr("endLi",onList(e).map(j=>N[j]).join(", "),e.d,shown(e.a),e.s>0?"up":"down")}</li>`);
- STEPS.forEach((_,x)=>{const s=stepInfo(STEPS,x),n=STEPS[x].n,k=s.r.key;li.push(`<li>${s.newSide?`<b>${tr("turn90")}</b><br>`:""}<div class="stp"><div>${pre(s.r)}${tr("at",s.bend,shown(s.angle))}, ${esc(s.st.k.cod)} + ${esc(s.die.cod)} V${s.die.v}${s.kind?` · <b class="w">${s.kind}</b>`:""}${s.flip?`, <b>${tr("flip")}</b>`:""}, ${s.st.re?tr("noGauge"):`${tr("gauge")} <b>${s.g.x.toFixed(1)} mm</b> (${tr("end",s.end)}, ${s.where}${s.touch?", "+s.touch:""})`}${s.back?` · <b class="w">${tr("retract",s.back)}</b>`:""}${s.bad?`<br><b class="bad">⚠ ${tr("hitStep")}</b>`:""}</div>${editing?`<span class="mv"><button data-mv="${k}:${n}:-1" aria-label="${tr("up")}"${n?"":" disabled"}>▲</button><button data-mv="${k}:${n}:1" aria-label="${tr("down")}"${n<s.r.seq.length-1?"":" disabled"}>▼</button></span>`:""}</div></li>`)});
- $("ord").innerHTML=li.length?"<ol>"+li.join("")+"</ol>":"";
- const custom=RES.some(r=>r.custom);$("edit").hidden=!STEPS.length;$("edit").textContent=tr(editing?"doneEd":"editOrd");$("edit").classList.toggle("main",editing);$("auto").hidden=!(editing&&custom);
- $("cOrd").querySelector("h2").textContent=tr(custom?"myOrder":"orderT")}
+function order(){const row=(n,b,a,st,end)=>`<b class="n">${n}</b><span class="bd">${b}</span><span class="an">${a}°</span><span class="st">${st}</span><span class="en">${end}</span>`,E=ends();
+ const li=E.map((e,i)=>`<div class="stp" data-step="${i}">${row(i+1,onList(e).map(j=>N[j]).join(","),shown(e.a),e.d,e.s>0?"▲":"▼")}</div>`);
+ const uniq=a=>[...new Set(a)],infos=STEPS.map((_,x)=>stepInfo(STEPS,x)),ks=uniq(infos.map(s=>s.st.k.cod)),ds=uniq(infos.map(s=>s.die.cod+" V"+s.die.v)),same=ks.length<2&&ds.length<2;
+ $("toolLine").textContent=same&&ks.length?ks[0]+" · "+ds[0]:"";
+ infos.forEach((s,x)=>{const n=STEPS[x].n,k=s.r.key,extra=[];
+  if(!same)extra.push(esc(s.st.k.cod)+" · "+esc(s.die.cod)+" V"+s.die.v);
+  if(s.kind)extra.push(`<b class="w">${s.kind}</b>`);if(s.flip)extra.push(`<b class="w">${tr("flip")}</b>`);
+  if(!s.st.re&&s.g.formed)extra.push(s.where+(s.touch?", "+s.touch:""));if(s.back)extra.push(`<b class="w">${tr("retract",s.back)}</b>`);if(s.bad)extra.push(`<b class="bad">⚠ ${tr("hitStep")}</b>`);
+  li.push((s.newSide?`<div class="turn">${tr("turn90")}</div>`:"")+`<div class="stp" data-step="${x+E.length}">${row(x+1+E.length,(k==="p"?"":k.toUpperCase()+" ")+s.bend,shown(s.angle),s.st.re?"—":s.g.x.toFixed(1),s.st.re?"":tr("cap",s.end))}${editing?`<span class="mv"><button data-mv="${k}:${n}:-1" aria-label="${tr("up")}"${n?"":" disabled"}>▲</button><button data-mv="${k}:${n}:1" aria-label="${tr("down")}"${n<s.r.seq.length-1?"":" disabled"}>▼</button></span>`:""}${extra.length?`<small>${extra.join(" · ")}</small>`:""}</div>`)});
+ $("ord").innerHTML=li.join("");mark();
+ const custom=RES.some(r=>r.custom);$("edit").hidden=!STEPS.length;$("edit").textContent=tr(editing?"doneEd":"editOrd");$("auto").hidden=!(editing&&custom);
+ if(custom&&!$("toolLine").textContent.startsWith("★"))$("toolLine").textContent="★ "+tr("myOrder")+($("toolLine").textContent?" · "+$("toolLine").textContent:"")}
+function mark(){for(const el of $("ord").querySelectorAll("[data-step]"))el.classList.toggle("now",+el.dataset.step===step)}
 
 // ---------- desen ----------
 const poly=(p,a)=>`<path d="M${p.map(q=>q[0].toFixed(2)+" "+(-q[1]).toFixed(2)).join("L")}Z" ${a}/>`;
@@ -186,7 +190,8 @@ function machine(k,d,lift,xg,x1,back=0,ty=0){const t=PART.th,up=P=>P.map(q=>[q[0
 function fit(pts,lift,h,xg){let x0=-110,x1=Math.max(110,xg+45),y0=-200,y1=h+135+lift;for(const q of pts){x0=Math.min(x0,q[0]-10);x1=Math.max(x1,q[0]+10);y0=Math.min(y0,q[1]-10);y1=Math.max(y1,q[1]+10)}return [x0,y0,x1,y1]}
 const empty=m=>{view($("sim"),-60,-60,60,60,"");$("info").innerHTML=m};
 function draw(){const E=ends(),now=STEPS[step-E.length];if(now)use(now.r);else if(RES[0]&&RES[0].T)use(RES[0]);iso();const v=+$("f").value,lift=Math.max(0,25-v)*1.6,f=Math.max(0,v-25)/75;
- if(!total())return empty("");
+ if(!total()){$("play").textContent=tr("bendBtn");return empty("")}
+ $("play").textContent=tr("bendBtn")+(step<E.length?"":" "+stepInfo(STEPS,step-E.length).bend);
  if(step<E.length){const e=E[step],x=pickDie(DIES,settings.own.d,e.a,PART.th,e.d),k=PUNCHES.filter(p=>p.unghi<=e.a+1&&!p.cod.includes("generic")).sort((a,b)=>(settings.own.p[b.cod]||0)-(settings.own.p[a.cod]||0))[0];
   if(!x||!k)return empty(`<b class='w'>${tr("noEndTool")}</b>`);
   const h=(180-e.a)*R*f/2,p=[[e.d*Math.cos(h),e.d*Math.sin(h)],[0,0],[-200*Math.cos(h),200*Math.sin(h)]],box=fit(p,lift,topOf(k),e.d);
@@ -195,7 +200,8 @@ function draw(){const E=ends(),now=STEPS[step-E.length];if(now)use(now.r);else i
  const s=stepInfo(STEPS,step-E.length),st=s.st,k=st.k,d=s.die,h=x=>st.f0+(1-st.f0)*x,p=place(FLAT,st.T,st.done,st.i,h(f),st.m),g=s.g;
  const box=fit(place(FLAT,st.T,st.done,st.i,st.f0,st.m).concat(place(FLAT,st.T,st.done,st.i,1,st.m)),lift,topOf(k),(g.x||0)+s.back+30);
  view($("sim"),...box,machine(k,d,lift,st.re?null:g.x,box[2],s.back*Math.min(1,f*5),g.y)+line(p,`stroke="#fff" stroke-width="${Math.max(1.6,PART.th)}"`)+line([p[st.i],p[st.i+1],p[st.i+2]],`stroke="#ffb347" stroke-width="${Math.max(2,PART.th)}"`)+txt(p[0][0],p[0][1]+3,"A",8)+txt(p[FLAT.length][0],p[FLAT.length][1]+3,N[FLAT.length-1],8)+txt(box[0]+28,box[1]+6,tr("oper"),8,"#9aa7b3")+txt(box[2]-20,box[1]+6,tr("rear"),8,"#9aa7b3"));
- $("info").innerHTML=(s.newSide?`<b class='w'>${tr("turn90")}</b><br>`:"")+`<b>${pre(s.r)}${tr("step",step+1+"/"+total(),s.bend,shown(s.angle))}</b><br>${tr("punch")}: ${esc(k.cod)}${s.newPunch?` <b class='w'>${tr("change")}</b>`:""}<br>${tr("die")}: ${esc(d.cod)} V${d.v} ${d.unghi}°${s.newDie?` <b class='w'>${tr("change")}</b>`:""}${s.flip?`<br><b class='w'>${tr("flipB")}</b>`:""}${s.kind?`<br><b class='w'>${s.kind}</b>`:""}<br>${st.re?tr("noGauge"):`${tr("gaugeRes",g.x.toFixed(1),s.end)} (${s.where}${s.touch?", "+s.touch:""})`}${s.back?`<br><b class='w'>${tr("retract",s.back)}</b>`:""}${s.r.key==="l"?"<br>"+tr("segPanel"):""}${s.bad?`<br><b class="bad">⚠ ${tr("hitStep")}</b>`:""}`}
+ const al=[];if(s.newSide)al.push(tr("turn90"));if(s.newPunch)al.push(tr("punch")+": "+esc(k.cod)+" "+tr("change"));if(s.newDie)al.push(tr("die")+": "+esc(d.cod)+" "+tr("change"));if(s.flip)al.push(tr("flipB"));if(st.re)al.push(tr("noGauge"));if(s.back)al.push(tr("retract",s.back));if(s.r.key==="l")al.push(tr("segPanel"));
+ $("info").innerHTML=al.map(a=>`<b class='w'>${a}</b>`).concat(s.bad?[`<b class="bad">⚠ ${tr("hitStep")}</b>`]:[]).join("<br>")}
 // panou: pereții pe cele patru laturi, pornind de la fund
 function panelFaces(f){const faces=[],at=step,size={},parts=[];
  for(const r of RES){const b=r.VAR.length?r.VAR[0]:Math.floor((r.FLAT.length-1)/2),a=r.T.map(()=>0);
@@ -220,32 +226,43 @@ function iso(){if(!T||!T.length){$("iso").innerHTML="";return}
  PART.E.forEach((e,i)=>{const k=done3||i<step?1:i===step?f:0;onList(e).forEach(j=>{const q=p[j],r=p[j+1],l=FLAT[j],nx=-(r[1]-q[1])/l*e.s,ny=(r[0]-q[0])/l*e.s,t=(180-e.a)*R*k,w=[nx*Math.sin(t)*e.d,ny*Math.sin(t)*e.d,-Math.cos(t)*e.d];
   faces.push({q:[[q[0],q[1],0],[r[0],r[1],0],[r[0]+w[0],r[1]+w[1],w[2]],[q[0]+w[0],q[1]+w[1],w[2]]],c:[255,170,60],edge:[[0,1],[1,2],[2,3],[3,0]]})})});
  paint(faces)}
-function paint(faces){
+const hex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+function solid(faces,yaw,pitch,light){
  const all=faces.flatMap(x=>x.q),mid=[0,1,2].map(d=>(Math.min(...all.map(q=>q[d]))+Math.max(...all.map(q=>q[d])))/2),rad=Math.max(...all.map(q=>Math.hypot(q[0]-mid[0],q[1]-mid[1],q[2]-mid[2])));
- const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),edge=light?"#222222":"#05080b",gold=light?"#c98a00":"#ffe14d",disc=light?"#ffffff":"#05080b";
  faces.forEach(x=>{x.r=x.q.map(q=>{const X0=q[0]-mid[0],y=q[1]-mid[1],z=q[2]-mid[2],X=X0*cy+z*sy,Z=-X0*sy+z*cy;return [X,y*cp-Z*sp,y*sp+Z*cp]});
-  x.z=x.r.reduce((u,q)=>u+q[2],0)/4;const [o,b,,d]=x.r,u=[b[0]-o[0],b[1]-o[1],b[2]-o[2]],w=[d[0]-o[0],d[1]-o[1],d[2]-o[2]],nz=Math.abs(u[0]*w[1]-u[1]*w[0])/(Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])||1);x.li=.55+.45*nz;
+  x.z=x.r.reduce((u,q)=>u+q[2],0)/4;const [o,b,,d]=x.r,u=[b[0]-o[0],b[1]-o[1],b[2]-o[2]],w=[d[0]-o[0],d[1]-o[1],d[2]-o[2]],nz=Math.abs(u[0]*w[1]-u[1]*w[0])/(Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])||1);x.li=light?.8+.2*nz:.55+.45*nz;
   // culoare diferită pe cele două fețe ale tablei
-  if(x.c===undefined){const front=(u[0]*w[1]-u[1]*w[0]>0)!==!!x.flip;x.c=x.hot?(front?[255,170,50]:[196,120,30]):front?[70,140,235]:[205,210,218]}});
+  const front=(u[0]*w[1]-u[1]*w[0]>0)!==!!x.flip;x.col=x.c||(x.hot?(front?[255,170,50]:[196,120,30]):front?(light?[157,190,240]:[70,140,235]):(light?[222,226,232]:[205,210,218]))});
  faces.sort((u,w)=>u.z-w.z);
- let body=faces.map(x=>poly(x.r,`fill="rgb(${x.c.map(c=>Math.round(c*x.li))})"`)+x.edge.map(([i,j])=>line([x.r[i],x.r[j]],`stroke="#05080b" stroke-width="${rad/70}" stroke-linecap="round"`)).join("")).join("");
+ let body=faces.map(x=>poly(x.r,`fill="${hex(x.col.map(c=>c*x.li))}"`)+x.edge.map(([i,j])=>line([x.r[i],x.r[j]],`stroke="${edge}" stroke-width="${rad/70}" stroke-linecap="round"`)).join("")).join("");
  // secțiunea de la capătul mai apropiat: contur galben și litere
  const ends=[0,3].map(a=>faces.filter(x=>x.end&&x.end[0]===a)),depth=l=>l.reduce((u,x)=>u+x.r[x.end[0]][2],0);
  const near=ends[0].length&&depth(ends[1])>depth(ends[0])?ends[1]:ends[0];
- for(const x of near)body+=line([x.r[x.end[0]],x.r[x.end[1]]],`stroke="#ffe14d" stroke-width="${rad/55}" stroke-linecap="round"`);
- for(const x of near){const a=x.r[x.end[0]],b=x.r[x.end[1]],cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;body+=`<circle cx="${cx}" cy="${-cy}" r="${rad/15}" fill="#05080b" stroke="#ffe14d" stroke-width="${rad/200}"/>`+txt(cx,cy-rad/36,x.end[2],rad/12,"#ffe14d")}
- view($("iso"),-rad*1.1,-rad*1.1,rad*1.1,rad*1.1,body)}
+ for(const x of near)body+=line([x.r[x.end[0]],x.r[x.end[1]]],`stroke="${gold}" stroke-width="${rad/55}" stroke-linecap="round"`);
+ for(const x of near){const a=x.r[x.end[0]],b=x.r[x.end[1]],cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;body+=`<circle cx="${cx}" cy="${-cy}" r="${rad/14}" fill="${disc}"/>`+txt(cx,cy-rad/36,x.end[2],rad/11,light?"#111111":"#ffe14d")}
+ return {vb:[-rad*1.1,-rad*1.1,rad*2.2,rad*2.2].join(" "),body}}
+function paint(faces){const s=solid(faces,yaw,pitch,false);$("iso").setAttribute("viewBox",s.vb);$("iso").innerHTML=s.body}
+// fețele piesei gata îndoite
+function profileFaces(F,Tn,a){const p=points(F,a||Tn),len=Math.max(120,F.reduce((u,w)=>u+w,0)*.9),faces=[];
+ for(let j=0;j<F.length;j++){const q=p[j],r=p[j+1];for(let s=0;s<6;s++){const z0=len*s/6,z1=len*(s+1)/6;faces.push({q:[[q[0],q[1],z0],[r[0],r[1],z0],[r[0],r[1],z1],[q[0],q[1],z1]],end:s===0?[0,1,N[j]]:s===5?[3,2,N[j]]:null,edge:[[1,2],[3,0]].concat(s===0?[[0,1]]:[],s===5?[[2,3]]:[])})}}
+ return faces}
+function pdf3d(secs,panel){let faces;if(panel){const keep=[RES,STEPS,done3];RES=secs;STEPS=[];done3=true;faces=panelFaces(0);[RES,STEPS,done3]=keep}else faces=profileFaces(secs[0].FLAT,secs[0].T);
+ return solid(faces,-.6,.4,true)}
 
 // ---------- piese salvate ----------
 const dims=s=>(s.L||[]).map(l=>l??"↔").join(" / ");
 const summary=p=>p.type==="panel"?`${tr("secPanel")} · ${dims(p.c)} · ${dims(p.l)}`:dims(p);
 function pdfCount(){$("pdf").textContent=tr("pdfBtn",picked.size)}
 function visiblePieces(){const q=$("qp").value.trim().toLowerCase();return pieces.map((p,i)=>({p,i})).filter(o=>String(o.p.name).toLowerCase().includes(q))}
+function thumb(p){const s=p.type==="panel"?p.c:p,F=s.L.map(l=>l??60),pts=points(F,s.A.map((a,i)=>s.S[i]*(180-a))),x=pts.map(q=>q[0]),y=pts.map(q=>q[1]),w=Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))||1,cx=(Math.max(...x)+Math.min(...x))/2,cy=(Math.max(...y)+Math.min(...y))/2;
+ return `<svg class="th" viewBox="${cx-w*.62} ${-cy-w*.62} ${w*1.24} ${w*1.24}" aria-hidden="true">${line(pts,`stroke="#e9eef3" stroke-width="${w/14}" stroke-linecap="round"`)}</svg>`}
 function pieceList(){picked=new Set([...picked].filter(n=>pieces.some(p=>p.name===n)));
- $("pieces").innerHTML=visiblePieces().map(o=>`<div class="item"><input type="checkbox" data-pick="${o.i}" aria-label="PDF ${esc(o.p.name)}"${picked.has(o.p.name)?" checked":""}><div><b>${esc(o.p.name)}</b><br><small>${esc(summary(o.p))} · ${esc(o.p.th)} mm</small>${marks(o.p)?`<small class="mk">${marks(o.p)}</small>`:""}</div><button data-open="${o.i}">${tr("open")}</button></div>`).join("")||`<p><small>${tr("noPieces")}</small></p>`;pdfCount()}
+ $("pieces").innerHTML=visiblePieces().map(o=>`<div class="item" data-open="${o.i}" role="button" tabindex="0">${picking?`<input type="checkbox" data-pick="${o.i}" aria-label="PDF ${esc(o.p.name)}"${picked.has(o.p.name)?" checked":""}>`:""}${valid(o.p)?thumb(o.p):""}<div><b>${esc(o.p.name)}</b><br><small>${esc(o.p.th)} mm · ${esc(summary(o.p))}</small>${marks(o.p)?`<small class="mk">${marks(o.p)}</small>`:""}</div><span aria-hidden="true">›</span></div>`).join("")||`<p><small>${tr("noPieces")}</small></p>`;
+ $("pickRow").hidden=!picking;$("pick").textContent=tr(picking?"doneEd":"mkPdf");pdfCount()}
 const marks=p=>[p.note?tr("hasNote"):"",[p.O,p.c&&p.c.O,p.l&&p.l.O].some(Boolean)?tr("myOrder"):""].filter(Boolean).join(" · ");
 const savePieces=()=>Store.write("pieces.json",JSON.stringify(pieces));
-function openPart(p){const type=p.type==="panel"?"panel":"profile";PART=drafts[dk({...p,type})]={...blank(type),...clone(p),type};if(type==="panel"){PART.side="c";PART.c.P??=[];PART.l.P??=[];Object.assign(PART,clone(PART.c))}force={};form();tab("piesa");calculate()}
+function openPart(p){const type=p.type==="panel"?"panel":"profile";PART=drafts[type]={...blank(type),...clone(p),type};if(type==="panel"){PART.side="c";PART.c.P??=[];PART.l.P??=[];Object.assign(PART,clone(PART.c))}force={};form();tab("piesa");calculate()}
 function save(){readForm();stash();if(!PART.name){$("msg").innerHTML=`<b class='w'>${tr("needName")}</b>`;$("name").focus();return}
  if(!valid(PART)){$("msg").innerHTML=`<b class='w'>${tr("checkSave")}</b>`;return}
  const j=pieces.findIndex(p=>p.name.toLowerCase()===PART.name.toLowerCase());
@@ -256,7 +273,8 @@ function pieceHTML(p){const panel=p.type==="panel",secs=(panel?[p.c,p.l]:[p]).ma
  const mat=MATERIALS.find(m=>m[0]===p.mat)[1];
  let h=`<section><h1>${esc(p.name)}</h1><p>${panel?tr("secPanel"):tr("secProfile")} · ${esc(Array.isArray(mat)?mat[lang]:mat)} · ${tr("thick")} ${p.th} mm</p>`;
  h+='<div class="d">';for(const r of secs){if(r.small)return h+`<p>${tr("small")}</p></section>`;const d=profileSVG(r,false);h+=`<div>${panel?`<h2>${sideName(r.key)}</h2>`:""}<svg viewBox="${d.vb}">${d.body}</svg><p>${r.L.map((l,i)=>N[i]+" = "+(l===null?"↔":l)).join(" · ")}</p></div>`}
- h+="</div>";
+ const s3=pdf3d(secs,panel),fig=`<div><svg viewBox="${s3.vb}">${s3.body}</svg><p>3D</p></div>`;h+=panel?`</div><div class="d">${fig}</div>`:fig+"</div>";
+ h+=`<p>${secs.map(r=>(panel?sideName(r.key)+": ":"")+tr("flatRes",r.FLAT.map((v,i)=>r.VAR.includes(i)?"…":v).join(" / "))).join(" ")}</p>`;
  if(!secs.every(r=>r.seq))return h+`<p>${tr("noOrder")}</p></section>`;
  const rows=(panel?[]:p.E).map(e=>`<tr><td colspan="5">${tr("endLi",esc(e.on),e.d,shownFor(p,e.a),e.s>0?"up":"down")}</td></tr>`),steps=stepsOf(secs);
  steps.forEach((_,x)=>{const s=stepInfo(steps,x);if(s.newSide)rows.push(`<tr><td colspan="5"><b>${tr("turn90")}</b></td></tr>`);
@@ -291,15 +309,14 @@ $("closeV").onclick=()=>{closeSheet();tab("salvate")};
 $("copyV").onclick=()=>{const b=back,p=PART;leaveSheet();drafts=b.drafts;drafts[dk(p)]=PART=p;PART.name=(p.name+" ("+tr("copy")+")").slice(0,80);$("name").value=PART.name;if(RES.length)show();$("piesa").classList.remove("result");$("msg").textContent=tr("copied");scrollTo(0,0)};
 $("delV").onclick=()=>{if(viewing!==null&&confirm(tr("delQ",pieces[viewing].name))){pieces.splice(viewing,1);savePieces();closeSheet();tab("salvate")}};
 $("note").oninput=()=>{PART.note=$("note").value;if(viewing!==null){pieces[viewing].note=PART.note;if(!savePieces())$("msg").textContent=tr("saveFail")}};
-const resTab=t=>{$("piesa").dataset.tab=t;for(const b of $("tabs").children)b.classList.toggle("main",b.dataset.rt===t)};resTab("ord");
+const resTab=t=>{$("piesa").dataset.tab=t;for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.rt===t)};resTab("sim");
 $("tabs").onclick=e=>{const t=e.target.dataset.rt;if(t)resTab(t)};
 $("backEd").onclick=()=>$("piesa").classList.remove("result");
 $("matBtn").onclick=()=>{$("matBox").hidden=!$("matBox").hidden};
-$("matBox").addEventListener("change",()=>{PART.mat=$("mat").value;PART.th=+$("th").value;PART.dim=$("dim").value;matLabel()});
-$("opt").onclick=()=>{readForm();showOpt=!$("opt").classList.contains("main");if(!showOpt&&(PART.P||[]).some(Boolean))showOpt=true;form()};
+$("matBox").addEventListener("change",()=>{keepSizes(()=>{PART.mat=$("mat").value;PART.th=+$("th").value});setDim($("dim").value);PART.O=null;hideResults();matLabel();editor();preview()});
 $("edit").onclick=()=>{editing=!editing;order()};
 $("auto").onclick=()=>{for(const r of RES)if(r.key==="p")PART.O=null;else{PART[r.key].O=null;PART.O=null}run(secsNow())};
-$("ord").onclick=e=>{const m=e.target.dataset.mv;if(!m)return;const [key,n,d]=m.split(":"),r=RES.find(x=>x.key===key),ids=r.seq.map(s=>s.i),a=+n,b=a+(+d);[ids[a],ids[b]]=[ids[b],ids[a]];setOrder(key,ids.join()===r.base.join()?null:ids);$("msg").innerHTML+="<br>"+tr("saveOrd")};
+$("ord").onclick=e=>{const m=e.target.dataset.mv;if(!m){const s=e.target.closest("[data-step]");if(s){cancelAnimationFrame(anim);done3=false;step=+s.dataset.step;$("f").value=0;draw();mark()}return}const [key,n,d]=m.split(":"),r=RES.find(x=>x.key===key),ids=r.seq.map(s=>s.i),a=+n,b=a+(+d);[ids[a],ids[b]]=[ids[b],ids[a]];setOrder(key,ids.join()===r.base.join()?null:ids);$("msg").innerHTML+="<br>"+tr("saveOrd")};
 function applyLang(){document.documentElement.lang=LANGS[lang];$("lang").textContent=FLAGS[lang]+" "+LANGS[lang].toUpperCase();
  for(const el of document.querySelectorAll("[data-i18n]"))el.textContent=tr(el.dataset.i18n);
  for(const el of document.querySelectorAll("[data-ph]"))el.placeholder=tr(el.dataset.ph);
@@ -308,9 +325,9 @@ $("lang").onclick=()=>{if($("msg").textContent===tr("working"))return;readForm()
  if(RES.length)show()};
 lang=LANGS.indexOf(settings.lang);applyLang();
 $("th").innerHTML=THICK.map(t=>`<option value="${t}">${t} mm</option>`).join("");
-$("go").onclick=()=>{resTab("ord");calculate();scrollTo(0,0)};
+$("go").onclick=()=>{resTab("sim");calculate();scrollTo(0,0)};
 $("meas").onclick=e=>{const m=e.target.dataset.m;if(m){settings.measure=m;saveSettings();drawFin(finList)}};
-const typed=e=>{if(e.target.closest("#tb")||e.target.id==="dim"){readForm();preview()}};
+const typed=e=>{if(e.target.closest("#tb")){readForm();preview();drawPad()}};
 $("piesa").addEventListener("input",typed);$("piesa").addEventListener("change",typed);
 $("piesa").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();calculate()}});
 $("mode").onchange=()=>{readForm();PART.mode=$("mode").value;form()};
@@ -321,15 +338,15 @@ $("sdC").onclick=()=>side("c");$("sdL").onclick=()=>side("l");
 $("selall").onclick=()=>{const v=visiblePieces(),all=v.every(o=>picked.has(o.p.name));for(const o of v)all?picked.delete(o.p.name):picked.add(o.p.name);pieceList()};
 $("pdf").onclick=makePdf;
 $("comp").value=settings.comp;$("comp").onchange=()=>{const v=num($("comp").value);if(v>=0&&v<=2){settings.comp=v;saveSettings();if(RES.length)show()}else $("comp").value=settings.comp};
-$("add").onclick=()=>{readForm();PART.O=null;if(PART.L.length<9){PART.L.push(null);PART.A.push(90);PART.S.push(-1);form();hideResults()}};
+$("add").onclick=()=>{readForm();PART.O=null;if(PART.L.length<9){if(PART.L.length){PART.A.push(90);PART.S.push(PART.S[PART.S.length-1]||-1)}PART.L.push(null);sel=PART.L.length-1;form();hideResults()}};
 $("tb").onclick=e=>{const i=e.target.dataset.x;if(i!==undefined){readForm();removeSide(+i);form();hideResults()}};
 $("tb").onchange=e=>{readForm();PART.O=null;if(e.target.dataset.v!==undefined)form();hideResults()};
 $("eadd").onclick=()=>{readForm();if(PART.E.length<4){PART.E.push({d:20,a:90,s:1,on:"B"});form()}};
 $("edel").onclick=()=>{readForm();PART.E.pop();form()};
 $("save").onclick=save;
-$("new").onclick=()=>{if(confirm(tr("clearQ"))){PART=drafts[dk(PART)]=PART.draw?{...blank("profile"),draw:true,dim:"out",h0:0,inside:PART.inside,L:[],A:[],S:[]}:blank(PART.type);force={};form();hideResults()}};
+$("new").onclick=()=>{if(confirm(tr("clearQ"))){PART=drafts[PART.type]=blank(PART.type);force={};form();hideResults()}};
 $("per").onchange=e=>{const d=e.target.dataset;if(d.fp!==undefined)force[d.k].p[+d.fp]=e.target.value;if(d.fd!==undefined)force[d.k].d[+d.fd]=e.target.value;calculate()};
-const go=d=>{if(!total())return;cancelAnimationFrame(anim);done3=false;step=Math.max(0,Math.min(total()-1,step+d));$("f").value=0;draw()};
+const go=d=>{if(!total())return;cancelAnimationFrame(anim);done3=false;step=Math.max(0,Math.min(total()-1,step+d));$("f").value=0;draw();mark()};
 $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("f").oninput=()=>{cancelAnimationFrame(anim);done3=false;draw()};
 $("play").onclick=()=>{cancelAnimationFrame(anim);done3=false;let t0;const tick=t=>{t0??=t;const q=Math.min(1,(t-t0)/2200);$("f").value=q*100;draw();if(q<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)};
 $("iso").onpointerdown=e=>{drag=[e.clientX,e.clientY];$("iso").setPointerCapture(e.pointerId)};const keepView=()=>{settings.view=[yaw,pitch];saveSettings()};
@@ -338,7 +355,10 @@ $("iso").onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch+=(
 $("v3").onclick=()=>{yaw=-.6;pitch=.4;keepView();iso()};
 $("vflip").onclick=()=>{pitch+=Math.PI;keepView();iso()};$("vturn").onclick=()=>{yaw+=Math.PI/2;keepView();iso()};$("vf").onclick=()=>{done3=true;iso()};
 $("qp").oninput=pieceList;
-$("pieces").onclick=e=>{const d=e.target.dataset;if(d.pick!==undefined){const n=pieces[+d.pick].name;e.target.checked?picked.add(n):picked.delete(n);pdfCount();return}if(d.open!==undefined&&valid(pieces[+d.open]))openSheet(+d.open)};
+$("pieces").onclick=e=>{const d=e.target.dataset;if(d.pick!==undefined){const n=pieces[+d.pick].name;e.target.checked?picked.add(n):picked.delete(n);pdfCount();return}
+ const el=e.target.closest("[data-open]");if(!el)return;const i=+el.dataset.open;if(picking){const c=el.querySelector("[data-pick]");c.click();return}if(valid(pieces[i]))openSheet(i)};
+$("pieces").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.open!==undefined){e.preventDefault();e.target.click()}};
+$("pick").onclick=()=>{picking=!picking;if(!picking)picked.clear();pieceList()};
 $("qt").oninput=toolList;$("mine").onchange=toolList;
 $("kp").onclick=()=>{kind="p";$("kp").className="main";$("kd").className="";toolList()};
 $("kd").onclick=()=>{kind="d";$("kd").className="main";$("kp").className="";toolList()};

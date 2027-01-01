@@ -1,5 +1,5 @@
 'use strict';
-const VERSION="2.1-web1";
+const VERSION="3.0-web1";
 // ---------- PDF ----------
 let pdfFile=null;
 async function offerPdf(name,html){try{const blob=await buildPdf(html);pdfFile=new File([blob],name.replace(/[\\/:*?"<>|]+/g,"-")+".pdf",{type:"application/pdf"});
