@@ -10,16 +10,17 @@ const Store={read(n){try{return localStorage.getItem("abk_"+n)||""}catch{return 
 function load(n,def){try{const s=Store.read(n);return s?JSON.parse(s):def}catch{return def}}
 function exportFile(name,text){deliver(new File([text],name,{type:"application/json"})).then(r=>{if(r==="saved")$("ist").textContent=tr("fileOk");if(r==="fail")$("ist").textContent=tr("fileFail")})}
 
-const emptySec=()=>({L:[null,null,null,null,null],V:[],P:[],A:[90,90,90,90],S:[1,1,1,1]});
-const blank=type=>type==="panel"?{type,name:"",mat:"sendzimir",th:1.5,dim:"flat",mode:"int",side:"c",...emptySec(),E:[],c:emptySec(),l:emptySec()}
- :{type:"profile",name:"",mat:"sendzimir",th:1.5,dim:"flat",mode:"int",L:[null,null,null],V:[],P:[],A:[90,90],S:[-1,-1],E:[]};
-const NOMINAL=200,SEC=["L","V","A","S","P"];let VAR=[];
+const emptySec=()=>({O:null,L:[null,null,null,null,null],V:[],P:[],A:[90,90,90,90],S:[1,1,1,1]});
+const blank=type=>type==="panel"?{type,name:"",note:"",mat:"sendzimir",th:1.5,dim:"flat",mode:"int",side:"c",...emptySec(),E:[],c:emptySec(),l:emptySec()}
+ :{type:"profile",name:"",note:"",O:null,mat:"sendzimir",th:1.5,dim:"flat",mode:"int",L:[null,null,null],V:[],P:[],A:[90,90],S:[-1,-1],E:[]};
+const NOMINAL=200,SEC=["L","V","A","S","P","O"];let VAR=[];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const sideName=k=>tr(k==="c"?"sideC":"sideL");
 const S0=load("settings.json",{});
 const settings={brand:String(S0.brand||""),model:String(S0.model||""),lang:LANGS.includes(S0.lang)?S0.lang:"ro",comp:S0.comp>=0&&S0.comp<=2?+S0.comp:.93,measure:["flat","out","in"].includes(S0.measure)?S0.measure:null,view:Array.isArray(S0.view)&&S0.view.length===2&&S0.view.every(Number.isFinite)?S0.view:null,width:{},own:{p:{},d:{}},extra:{p:[],d:[]}};
 if(S0.own){Object.assign(settings.own.p,S0.own.p);Object.assign(settings.own.d,S0.own.d)}
 let pieces=load("pieces.json",[]);if(!Array.isArray(pieces))pieces=[];
+let editing=false,viewing=null,back=null,showOpt=false;
 let drafts={profile:blank("profile"),panel:blank("panel")},PART=drafts.profile,RES=[],STEPS=[],picked=new Set(),FLAT=[],T=[],seq=null,dieFor=[],force={},step=0,anim=0,yaw=-.6,pitch=.4,done3=false,drag=null,kind="p";
 
 // ---------- scule ----------
@@ -45,8 +46,13 @@ function form(){const panel=PART.type==="panel";$("secP").classList.toggle("main
  $("psides").hidden=!panel;$("endsCard").hidden=panel;$("sdC").classList.toggle("main",PART.side==="c");$("sdL").classList.toggle("main",PART.side==="l");
  $("name").value=PART.name;$("mat").value=PART.mat;$("th").value=PART.th;$("dim").value=PART.dim;$("mode").value=PART.mode;
  const n=PART.L.length;
- $("tb").innerHTML=PART.L.map((l,i)=>{const v=i>0&&i<n-1&&(PART.V||[])[i];return `<div class="side${v?" var":""}"><span class="badge">${N[i]}</span><input inputmode="decimal" data-l="${i}" value="${l??""}" placeholder="${v?tr("varPh"):tr("side")+" "+N[i]+" (mm)"}" aria-label="${tr("side")} ${N[i]}">`+(i>0&&i<n-1?`<label><input type="checkbox" data-v="${i}"${v?" checked":""}> <small>${tr("variable")}</small></label>`:"")+`<button data-x="${i}" aria-label="${tr("remove")}">✕</button></div>`+(i<PART.A.length?`<div class="bend"><span>${tr("bendN")} ${N[i]}–${N[i+1]}</span><input inputmode="decimal" data-a="${i}" value="${shown(PART.A[i])}">°<select data-s="${i}"><option value="-1"${PART.S[i]<0?" selected":""}>▼ down</option><option value="1"${PART.S[i]>0?" selected":""}>▲ up</option></select><label class="pre"><small>${tr("preAt")}</small><input inputmode="decimal" data-p="${i}" value="${(PART.P||[])[i]?shown(PART.P[i]):""}">°</label></div>`:"")}).join("");
- $("en").innerHTML=PART.E.map((e,i)=>`<div class="row"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||`<small>${tr("noEnds")}</small>`;preview()}
+ const more=showOpt||(PART.P||[]).some(Boolean);$("opt").classList.toggle("main",more);
+ $("tb").innerHTML=PART.L.map((l,i)=>{const mid=i>0&&i<n-1,v=mid&&(PART.V||[])[i],b=i<PART.A.length;
+  return `<div class="side${v?" var":""}"><span class="badge">${N[i]}</span><input inputmode="decimal" data-l="${i}" value="${l??""}" placeholder="${v?tr("varPh"):"mm"}" aria-label="${tr("side")} ${N[i]}">`+
+  (b?`<input inputmode="decimal" data-a="${i}" value="${shown(PART.A[i])}" aria-label="${tr("bendN")} ${N[i]}–${N[i+1]}"><select data-s="${i}" aria-label="${tr("dir")}"><option value="-1"${PART.S[i]<0?" selected":""}>▼ down</option><option value="1"${PART.S[i]>0?" selected":""}>▲ up</option></select>`:"<span></span><span></span>")+`</div>`+
+  `<div class="sopt"${more?"":" hidden"}>`+(mid?`<label><input type="checkbox" data-v="${i}"${v?" checked":""}> <small>${tr("variable")}</small></label>`:"")+(b?`<label class="pre"><small>${tr("preAt")}</small><input inputmode="decimal" data-p="${i}" value="${(PART.P||[])[i]?shown(PART.P[i]):""}">°</label>`:"")+`<button data-x="${i}" aria-label="${tr("remove")} ${N[i]}">✕</button></div>`}).join("");
+ $("en").innerHTML=PART.E.map((e,i)=>`<div class="row"><input inputmode="decimal" data-e="${i}" data-f="d" value="${e.d??""}" placeholder="mm" aria-label="${tr("tab")}"><input inputmode="decimal" data-e="${i}" data-f="a" value="${shown(e.a)}" aria-label="${tr("degl")}"><select data-e="${i}" data-f="s" aria-label="${tr("dir")}"><option value="1"${e.s>0?" selected":""}>▲ up</option><option value="-1"${e.s<0?" selected":""}>▼ down</option></select><input data-e="${i}" data-f="on" value="${esc(e.on)}" placeholder="${tr("on")} B,D" aria-label="${tr("sides")}"></div>`).join("")||"";$("edel").hidden=!PART.E.length;$("note").value=PART.note||"";matLabel();preview()}
+function matLabel(){const m=MATERIALS.find(x=>x[0]===PART.mat);$("matBtn").textContent=`${Array.isArray(m[1])?m[1][lang]:m[1]} · ${PART.th} mm · ${tr(PART.dim==="out"?"mOut":"mFlat")}  ▾`}
 const val=s=>{const v=num(s);return Number.isFinite(v)?v:null};
 function readForm(){PART.name=$("name").value.trim();PART.mat=$("mat").value;PART.th=+$("th").value;PART.dim=$("dim").value;
  const ang=v=>{const a=val(v);return a===null?90:PART.mode==="int"?a:180-a};
@@ -57,8 +63,8 @@ function readForm(){PART.name=$("name").value.trim();PART.mat=$("mat").value;PAR
  for(const el of document.querySelectorAll("select[data-s]"))PART.S[+el.dataset.s]=+el.value;
  for(const el of document.querySelectorAll("[data-e]")){const e=PART.E[+el.dataset.e],f=el.dataset.f;e[f]=f==="on"?el.value:f==="s"?+el.value:f==="a"?ang(el.value):val(el.value)}}
 const stash=()=>{if(PART.type==="panel")PART[PART.side]=clone(Object.fromEntries(SEC.map(k=>[k,PART[k]])))};
-function pickSide(s){stash();PART.side=s;PART[s].P??=[];Object.assign(PART,clone(PART[s]))}
-function removeSide(i,o=PART){if(o.L.length<=2)return;o.L.splice(i,1);(o.V||[]).splice(i,1);const b=Math.min(i,o.A.length-1);o.A.splice(b,1);o.S.splice(b,1);(o.P||[]).splice(b,1)}
+function pickSide(s){stash();PART.side=s;PART[s].P??=[];PART[s].O??=null;Object.assign(PART,clone(PART[s]))}
+function removeSide(i,o=PART){if(o.L.length<=2)return;o.L.splice(i,1);(o.V||[]).splice(i,1);const b=Math.min(i,o.A.length-1);o.A.splice(b,1);o.S.splice(b,1);(o.P||[]).splice(b,1);o.O=null}
 // capete goale: se scot; latură goală la mijloc: variabilă
 function tidy(o){let cut=false;const n=()=>o.L.length;if(o.L.filter(l=>l!==null).length<2)return false;
  while(n()>2&&o.L[n()-1]===null){removeSide(n()-1,o);cut=true}
@@ -88,7 +94,7 @@ function drawFin(list){finList=list;const mode=measureView();let two=false;$("fi
  for(const b of $("meas").children)b.classList.toggle("main",b.dataset.m===mode);
  list.forEach(r=>{const m=measures(r,mode);r.LB=m&&m.lb;two=two||!!(m&&m.two)});$("mnote").hidden=!two;
  list.forEach((r,i)=>{const el=$(i?"fin2":"fin"),d=profileSVG(r,true);el.setAttribute("viewBox",d.vb);el.innerHTML=d.body})}
-function hideResults(){cancelAnimationFrame(anim);$("res").hidden=true;$("msg").textContent="";seq=null;T=[];FLAT=[];RES=[];STEPS=[]}
+function hideResults(){editing=false;$("piesa").classList.remove("result");cancelAnimationFrame(anim);$("res").hidden=true;$("msg").textContent="";seq=null;T=[];FLAT=[];RES=[];STEPS=[]}
 const onList=e=>[...new Set(e.on.toUpperCase().split(/[^A-J]+/).filter(Boolean))].map(c=>N.indexOf(c)).filter(j=>j>=0&&j<FLAT.length);
 
 // ---------- calcul ----------
@@ -103,7 +109,8 @@ function compute(sec,head,frc){const t=head.th,rad=radius(t,head.mat),r={th:t,ra
   // montat: 0, depozit: 20, catalog: 1000, cuțitul generic: 2000
   const pen=p=>{const o=settings.own.p[p.cod]||0;return o===2?0:o===1?20:p.cod==="GN-generic"?2000:1000};
   const P=r.T.map((a,i)=>{const p=(sec.P||[])[i];return p>sec.A[i]&&p<180?Math.sign(a)*(180-p):0}),dies=r.dieFor.map(x=>x.die);
-  r.seq=solve(r.FLAT,r.T,PUNCHES,dies,t,forced,pen,r.VAR,P)||(r.T.length<=7?solve(r.FLAT,r.T,PUNCHES,dies,t,forced,pen,r.VAR,P,true):null)}
+  r.seq=solve(r.FLAT,r.T,PUNCHES,dies,t,forced,pen,r.VAR,P)||(r.T.length<=7?solve(r.FLAT,r.T,PUNCHES,dies,t,forced,pen,r.VAR,P,true):null);r.base=r.seq&&r.seq.map(s=>s.i);
+  if(r.seq&&Array.isArray(sec.O)&&sec.O.join()!==r.base.join()&&[...sec.O].sort().join()===[...r.base].sort().join()){r.seq=replay(r.FLAT,r.T,sec.O,PUNCHES,dies,t,forced,pen,r.VAR,P);r.custom=true}}
  return r}
 const stepsOf=res=>res.flatMap(r=>(r.seq||[]).map((_,n)=>({r,n})));
 function use(r){FLAT=r.FLAT;T=r.T;seq=r.seq;dieFor=r.dieFor;VAR=r.VAR}
@@ -114,7 +121,9 @@ function calculate(){cancelAnimationFrame(anim);readForm();const panel=PART.type
  $("msg").textContent=tr("working");const part=PART;setTimeout(()=>{if(part!==PART)return;run(secs);if(cut)$("msg").innerHTML+="<br>"+tr("trimmed")},30)}
 function run(secs){RES=secs.map((s,i)=>{const key=PART.type==="panel"?"cl"[i]:"p";force[key]??={p:[],d:[]};const r=compute(s,PART,force[key]);r.key=key;return r});
  if(RES.some(r=>r.small)){hideResults();$("msg").innerHTML=`<b class='w'>${tr("small")}</b>`;return}
- STEPS=RES.every(r=>r.seq)?stepsOf(RES):[];use(RES[0]);$("res").hidden=false;step=0;done3=false;$("f").value=0;show()}
+ STEPS=RES.every(r=>r.seq)?stepsOf(RES):[];use(RES[0]);$("res").hidden=false;$("piesa").classList.add("result");step=0;done3=false;$("f").value=0;show()}
+const secsNow=()=>PART.type==="panel"?[PART.c,PART.l]:[PART];
+function setOrder(key,ids){if(key==="p")PART.O=ids;else{PART[key].O=ids;if(key===PART.side)PART.O=ids}run(secsNow())}
 function show(){message();final();perBend();order();draw()}
 const pre=r=>r.key==="p"?"":sideName(r.key)+": ";
 function message(){const out=[];
@@ -136,12 +145,14 @@ const total=()=>ends().length+STEPS.length;
 function stepInfo(steps,x){const {r,n}=steps[x],st=r.seq[n],v=steps[x-1],prev=v&&v.r.seq[v.n],die=r.dieFor[st.i].die;
  const g=st.re?{x:null,y:0,endA:true,formed:false}:gaugeReal(r.FLAT,st.T,st.done,st.i,st.m,r.th,r.rad,settings.comp);
  const back=st.re?0:retract(r.FLAT,st.T,st.done,st.i,st.m,g.y);
- return {r,st,g,die,back,newSide:!!v&&v.r!==r,flip:!!v&&v.r===r&&Math.sign(r.T[prev.i])!==Math.sign(r.T[st.i]),newPunch:!!v&&prev.k!==st.k,newDie:!!v&&v.r.dieFor[prev.i].die!==die,
+ return {r,st,g,die,back,bad:!!st.bad,newSide:!!v&&v.r!==r,flip:!!v&&v.r===r&&Math.sign(r.T[prev.i])!==Math.sign(r.T[st.i]),newPunch:!!v&&prev.k!==st.k,newDie:!!v&&v.r.dieFor[prev.i].die!==die,
   bend:N[st.i]+"|"+N[st.i+1],angle:st.pre?+(180-Math.abs(st.T[st.i])).toFixed(2):r.A[st.i],kind:st.pre?tr("preStep"):st.re?tr("reStep"):"",end:g.endA?"A":N[r.FLAT.length-1],where:tr(g.formed?"onBent":"onFlat"),touch:g.y?tr(g.y>0?"above":"below",Math.round(Math.abs(g.y))):""}}
 const shownFor=(head,a)=>head.mode==="int"?a:+(180-a).toFixed(2);
 function order(){const li=ends().map(e=>`<li>${tr("endLi",onList(e).map(j=>N[j]).join(", "),e.d,shown(e.a),e.s>0?"up":"down")}</li>`);
- STEPS.forEach((_,x)=>{const s=stepInfo(STEPS,x);li.push(`<li>${s.newSide?`<b>${tr("turn90")}</b><br>`:""}${pre(s.r)}${tr("at",s.bend,shown(s.angle))}, ${esc(s.st.k.cod)} + ${esc(s.die.cod)} V${s.die.v}${s.kind?` · <b class="w">${s.kind}</b>`:""}${s.flip?`, <b>${tr("flip")}</b>`:""}, ${s.st.re?tr("noGauge"):`${tr("gauge")} <b>${s.g.x.toFixed(1)} mm</b> (${tr("end",s.end)}, ${s.where}${s.touch?", "+s.touch:""})`}${s.back?` · <b class="w">${tr("retract",s.back)}</b>`:""}</li>`)});
- $("ord").innerHTML=li.length?"<ol>"+li.join("")+"</ol>":""}
+ STEPS.forEach((_,x)=>{const s=stepInfo(STEPS,x),n=STEPS[x].n,k=s.r.key;li.push(`<li>${s.newSide?`<b>${tr("turn90")}</b><br>`:""}<div class="stp"><div>${pre(s.r)}${tr("at",s.bend,shown(s.angle))}, ${esc(s.st.k.cod)} + ${esc(s.die.cod)} V${s.die.v}${s.kind?` · <b class="w">${s.kind}</b>`:""}${s.flip?`, <b>${tr("flip")}</b>`:""}, ${s.st.re?tr("noGauge"):`${tr("gauge")} <b>${s.g.x.toFixed(1)} mm</b> (${tr("end",s.end)}, ${s.where}${s.touch?", "+s.touch:""})`}${s.back?` · <b class="w">${tr("retract",s.back)}</b>`:""}${s.bad?`<br><b class="bad">⚠ ${tr("hitStep")}</b>`:""}</div>${editing?`<span class="mv"><button data-mv="${k}:${n}:-1" aria-label="${tr("up")}"${n?"":" disabled"}>▲</button><button data-mv="${k}:${n}:1" aria-label="${tr("down")}"${n<s.r.seq.length-1?"":" disabled"}>▼</button></span>`:""}</div></li>`)});
+ $("ord").innerHTML=li.length?"<ol>"+li.join("")+"</ol>":"";
+ const custom=RES.some(r=>r.custom);$("edit").hidden=!STEPS.length;$("edit").textContent=tr(editing?"doneEd":"editOrd");$("edit").classList.toggle("main",editing);$("auto").hidden=!(editing&&custom);
+ $("cOrd").querySelector("h2").textContent=tr(custom?"myOrder":"orderT")}
 
 // ---------- desen ----------
 const poly=(p,a)=>`<path d="M${p.map(q=>q[0].toFixed(2)+" "+(-q[1]).toFixed(2)).join("L")}Z" ${a}/>`;
@@ -182,7 +193,7 @@ function draw(){const E=ends(),now=STEPS[step-E.length];if(now)use(now.r);else i
  const s=stepInfo(STEPS,step-E.length),st=s.st,k=st.k,d=s.die,h=x=>st.f0+(1-st.f0)*x,p=place(FLAT,st.T,st.done,st.i,h(f),st.m),g=s.g;
  const box=fit(place(FLAT,st.T,st.done,st.i,st.f0,st.m).concat(place(FLAT,st.T,st.done,st.i,1,st.m)),lift,topOf(k),(g.x||0)+s.back+30);
  view($("sim"),...box,machine(k,d,lift,st.re?null:g.x,box[2],s.back*Math.min(1,f*5),g.y)+line(p,`stroke="#fff" stroke-width="${Math.max(1.6,PART.th)}"`)+line([p[st.i],p[st.i+1],p[st.i+2]],`stroke="#ffb347" stroke-width="${Math.max(2,PART.th)}"`)+txt(p[0][0],p[0][1]+3,"A",8)+txt(p[FLAT.length][0],p[FLAT.length][1]+3,N[FLAT.length-1],8)+txt(box[0]+28,box[1]+6,tr("oper"),8,"#9aa7b3")+txt(box[2]-20,box[1]+6,tr("rear"),8,"#9aa7b3"));
- $("info").innerHTML=(s.newSide?`<b class='w'>${tr("turn90")}</b><br>`:"")+`<b>${pre(s.r)}${tr("step",step+1+"/"+total(),s.bend,shown(s.angle))}</b><br>${tr("punch")}: ${esc(k.cod)}${s.newPunch?` <b class='w'>${tr("change")}</b>`:""}<br>${tr("die")}: ${esc(d.cod)} V${d.v} ${d.unghi}°${s.newDie?` <b class='w'>${tr("change")}</b>`:""}${s.flip?`<br><b class='w'>${tr("flipB")}</b>`:""}${s.kind?`<br><b class='w'>${s.kind}</b>`:""}<br>${st.re?tr("noGauge"):`${tr("gaugeRes",g.x.toFixed(1),s.end)} (${s.where}${s.touch?", "+s.touch:""})`}${s.back?`<br><b class='w'>${tr("retract",s.back)}</b>`:""}${s.r.key==="l"?"<br>"+tr("segPanel"):""}`}
+ $("info").innerHTML=(s.newSide?`<b class='w'>${tr("turn90")}</b><br>`:"")+`<b>${pre(s.r)}${tr("step",step+1+"/"+total(),s.bend,shown(s.angle))}</b><br>${tr("punch")}: ${esc(k.cod)}${s.newPunch?` <b class='w'>${tr("change")}</b>`:""}<br>${tr("die")}: ${esc(d.cod)} V${d.v} ${d.unghi}°${s.newDie?` <b class='w'>${tr("change")}</b>`:""}${s.flip?`<br><b class='w'>${tr("flipB")}</b>`:""}${s.kind?`<br><b class='w'>${s.kind}</b>`:""}<br>${st.re?tr("noGauge"):`${tr("gaugeRes",g.x.toFixed(1),s.end)} (${s.where}${s.touch?", "+s.touch:""})`}${s.back?`<br><b class='w'>${tr("retract",s.back)}</b>`:""}${s.r.key==="l"?"<br>"+tr("segPanel"):""}${s.bad?`<br><b class="bad">⚠ ${tr("hitStep")}</b>`:""}`}
 // panou: pereții pe cele patru laturi, pornind de la fund
 function panelFaces(f){const faces=[],at=step,size={},parts=[];
  for(const r of RES){const b=r.VAR.length?r.VAR[0]:Math.floor((r.FLAT.length-1)/2),a=r.T.map(()=>0);
@@ -229,7 +240,8 @@ const summary=p=>p.type==="panel"?`${tr("secPanel")} · ${dims(p.c)} · ${dims(p
 function pdfCount(){$("pdf").textContent=tr("pdfBtn",picked.size)}
 function visiblePieces(){const q=$("qp").value.trim().toLowerCase();return pieces.map((p,i)=>({p,i})).filter(o=>String(o.p.name).toLowerCase().includes(q))}
 function pieceList(){picked=new Set([...picked].filter(n=>pieces.some(p=>p.name===n)));
- $("pieces").innerHTML=visiblePieces().map(o=>`<div class="item"><input type="checkbox" data-pick="${o.i}" aria-label="PDF ${esc(o.p.name)}"${picked.has(o.p.name)?" checked":""}><div><b>${esc(o.p.name)}</b><br><small>${esc(summary(o.p))} · ${esc(o.p.th)} mm</small></div><button data-open="${o.i}">${tr("open")}</button><button data-rm="${o.i}">${tr("del")}</button></div>`).join("")||`<p><small>${tr("noPieces")}</small></p>`;pdfCount()}
+ $("pieces").innerHTML=visiblePieces().map(o=>`<div class="item"><input type="checkbox" data-pick="${o.i}" aria-label="PDF ${esc(o.p.name)}"${picked.has(o.p.name)?" checked":""}><div><b>${esc(o.p.name)}</b><br><small>${esc(summary(o.p))} · ${esc(o.p.th)} mm</small>${marks(o.p)?`<small class="mk">${marks(o.p)}</small>`:""}</div><button data-open="${o.i}">${tr("open")}</button></div>`).join("")||`<p><small>${tr("noPieces")}</small></p>`;pdfCount()}
+const marks=p=>[p.note?tr("hasNote"):"",[p.O,p.c&&p.c.O,p.l&&p.l.O].some(Boolean)?tr("myOrder"):""].filter(Boolean).join(" · ");
 const savePieces=()=>Store.write("pieces.json",JSON.stringify(pieces));
 function openPart(p){const type=p.type==="panel"?"panel":"profile";PART=drafts[type]={...blank(type),...clone(p),type};if(type==="panel"){PART.side="c";PART.c.P??=[];PART.l.P??=[];Object.assign(PART,clone(PART.c))}force={};form();tab("piesa");calculate()}
 function save(){readForm();stash();if(!PART.name){$("msg").innerHTML=`<b class='w'>${tr("needName")}</b>`;$("name").focus();return}
@@ -246,7 +258,8 @@ function pieceHTML(p){const panel=p.type==="panel",secs=(panel?[p.c,p.l]:[p]).ma
  if(!secs.every(r=>r.seq))return h+`<p>${tr("noOrder")}</p></section>`;
  const rows=(panel?[]:p.E).map(e=>`<tr><td colspan="5">${tr("endLi",esc(e.on),e.d,shownFor(p,e.a),e.s>0?"up":"down")}</td></tr>`),steps=stepsOf(secs);
  steps.forEach((_,x)=>{const s=stepInfo(steps,x);if(s.newSide)rows.push(`<tr><td colspan="5"><b>${tr("turn90")}</b></td></tr>`);
-  rows.push(`<tr><td>${x+1+(panel?0:p.E.length)}</td><td>${pre(s.r)}${tr("at",s.bend,shownFor(p,s.angle))}${s.kind?"<br><b>"+s.kind+"</b>":""}${s.flip?"<br><b>"+tr("flip")+"</b>":""}</td><td>${esc(s.st.k.cod)}<br>${esc(s.die.cod)} V${s.die.v}</td><td><b>${s.st.re?"—":s.g.x.toFixed(1)+" mm"}</b></td><td>${s.st.re?tr("noGauge"):tr("end",s.end)+", "+s.where+(s.touch?"<br>"+s.touch:"")}${s.back?"<br><b>"+tr("retract",s.back)+"</b>":""}</td></tr>`)});
+  rows.push(`<tr><td>${x+1+(panel?0:p.E.length)}</td><td>${pre(s.r)}${tr("at",s.bend,shownFor(p,s.angle))}${s.kind?"<br><b>"+s.kind+"</b>":""}${s.flip?"<br><b>"+tr("flip")+"</b>":""}</td><td>${esc(s.st.k.cod)}<br>${esc(s.die.cod)} V${s.die.v}</td><td><b>${s.st.re?"—":s.g.x.toFixed(1)+" mm"}</b></td><td>${s.st.re?tr("noGauge"):tr("end",s.end)+", "+s.where+(s.touch?"<br>"+s.touch:"")}${s.back?"<br><b>"+tr("retract",s.back)+"</b>":""}${s.bad?"<br><b>! "+tr("hitStep")+"</b>":""}</td></tr>`)});
+ if(p.note)h+=`<p><b>${tr("noteT")}:</b> ${esc(p.note)}</p>`;
  return h+`<table><tr><th>${tr("thStep")}</th><th>${tr("thBend")}</th><th>${tr("thTools")}</th><th>${tr("thGauge")}</th><th></th></tr>${rows.join("")}</table><p class="n">${tr("disc")}</p></section>`}
 function makePdf(){const list=pieces.filter(p=>picked.has(p.name)&&valid(p));if(!list.length){$("pst").textContent=tr("pdfNone");return}
  $("pst").textContent=tr("working");setTimeout(()=>{const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Abkant</title><style>body{font:11pt sans-serif;color:#111;margin:0}section{page-break-after:always}section:last-child{page-break-after:auto}h1{font-size:18pt;margin:0 0 4pt}h2{font-size:13pt;margin:10pt 0 4pt}.d{display:flex;gap:8mm}.d>div{flex:1}svg{width:100%;height:55mm;display:block}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3pt 5pt;text-align:left;vertical-align:top}tr{page-break-inside:avoid}.n{font-size:9pt;color:#555}</style></head><body>${list.map(pieceHTML).join("")}</body></html>`;
@@ -265,7 +278,26 @@ function importData(o){
 
 // ---------- evenimente ----------
 function tab(id){for(const s of["piesa","salvate","setari"])$(s).hidden=s!==id;for(const b of document.querySelectorAll("nav button"))b.classList.toggle("on",b.dataset.tab===id);if(id==="salvate"){$("pst").textContent="";pieceList()}if(id==="setari")toolList()}
-document.querySelector("nav").onclick=e=>{if(e.target.dataset.tab)tab(e.target.dataset.tab)};
+document.querySelector("nav").onclick=e=>{const id=e.target.dataset.tab;if(id){closeSheet();tab(id)}};
+// ---------- fișa piesei salvate: doar citire, în afară de notiță ----------
+function openSheet(i){readForm();stash();drafts[PART.type]=PART;if(typeof keepDraft==="function")keepDraft();back={type:PART.type,drafts:clone(drafts)};
+ const p=pieces[i],type=p.type==="panel"?"panel":"profile";viewing=i;PART={...blank(type),...clone(p),type};if(type==="panel"){PART.side="c";PART.c.P??=[];PART.l.P??=[];Object.assign(PART,clone(PART.c))}
+ force={};editing=false;$("piesa").classList.add("view");$("name").readOnly=true;form();tab("piesa");calculate();scrollTo(0,0)}
+function leaveSheet(){viewing=null;back=null;$("piesa").classList.remove("view");$("name").readOnly=false}
+function closeSheet(){if(viewing===null)return;const b=back;leaveSheet();drafts=b.drafts;PART=drafts[b.type];force={};form();hideResults()}
+$("closeV").onclick=()=>{closeSheet();tab("salvate")};
+$("copyV").onclick=()=>{const b=back,p=PART;leaveSheet();drafts=b.drafts;drafts[p.type]=PART=p;PART.name=(p.name+" ("+tr("copy")+")").slice(0,80);$("name").value=PART.name;if(RES.length)show();$("piesa").classList.remove("result");$("msg").textContent=tr("copied");scrollTo(0,0)};
+$("delV").onclick=()=>{if(viewing!==null&&confirm(tr("delQ",pieces[viewing].name))){pieces.splice(viewing,1);savePieces();closeSheet();tab("salvate")}};
+$("note").oninput=()=>{PART.note=$("note").value;if(viewing!==null){pieces[viewing].note=PART.note;if(!savePieces())$("msg").textContent=tr("saveFail")}};
+const resTab=t=>{$("piesa").dataset.tab=t;for(const b of $("tabs").children)b.classList.toggle("main",b.dataset.rt===t)};resTab("ord");
+$("tabs").onclick=e=>{const t=e.target.dataset.rt;if(t)resTab(t)};
+$("backEd").onclick=()=>$("piesa").classList.remove("result");
+$("matBtn").onclick=()=>{$("matBox").hidden=!$("matBox").hidden};
+$("matBox").addEventListener("change",()=>{PART.mat=$("mat").value;PART.th=+$("th").value;PART.dim=$("dim").value;matLabel()});
+$("opt").onclick=()=>{readForm();showOpt=!$("opt").classList.contains("main");if(!showOpt&&(PART.P||[]).some(Boolean))showOpt=true;form()};
+$("edit").onclick=()=>{editing=!editing;order()};
+$("auto").onclick=()=>{for(const r of RES)if(r.key==="p")PART.O=null;else{PART[r.key].O=null;PART.O=null}run(secsNow())};
+$("ord").onclick=e=>{const m=e.target.dataset.mv;if(!m)return;const [key,n,d]=m.split(":"),r=RES.find(x=>x.key===key),ids=r.seq.map(s=>s.i),a=+n,b=a+(+d);[ids[a],ids[b]]=[ids[b],ids[a]];setOrder(key,ids.join()===r.base.join()?null:ids);$("msg").innerHTML+="<br>"+tr("saveOrd")};
 function applyLang(){document.documentElement.lang=LANGS[lang];$("lang").textContent=FLAGS[lang]+" "+LANGS[lang].toUpperCase();
  for(const el of document.querySelectorAll("[data-i18n]"))el.textContent=tr(el.dataset.i18n);
  for(const el of document.querySelectorAll("[data-ph]"))el.placeholder=tr(el.dataset.ph);
@@ -274,7 +306,7 @@ $("lang").onclick=()=>{if($("msg").textContent===tr("working"))return;readForm()
  if(RES.length)show()};
 lang=LANGS.indexOf(settings.lang);applyLang();
 $("th").innerHTML=THICK.map(t=>`<option value="${t}">${t} mm</option>`).join("");
-$("go").onclick=calculate;
+$("go").onclick=()=>{resTab("ord");calculate();scrollTo(0,0)};
 $("meas").onclick=e=>{const m=e.target.dataset.m;if(m){settings.measure=m;saveSettings();drawFin(finList)}};
 const typed=e=>{if(e.target.closest("#tb")||e.target.id==="dim"){readForm();preview()}};
 $("piesa").addEventListener("input",typed);$("piesa").addEventListener("change",typed);
@@ -287,9 +319,9 @@ $("sdC").onclick=()=>side("c");$("sdL").onclick=()=>side("l");
 $("selall").onclick=()=>{const v=visiblePieces(),all=v.every(o=>picked.has(o.p.name));for(const o of v)all?picked.delete(o.p.name):picked.add(o.p.name);pieceList()};
 $("pdf").onclick=makePdf;
 $("comp").value=settings.comp;$("comp").onchange=()=>{const v=num($("comp").value);if(v>=0&&v<=2){settings.comp=v;saveSettings();if(RES.length)show()}else $("comp").value=settings.comp};
-$("add").onclick=()=>{readForm();if(PART.L.length<9){PART.L.push(null);PART.A.push(90);PART.S.push(-1);form();hideResults()}};
+$("add").onclick=()=>{readForm();PART.O=null;if(PART.L.length<9){PART.L.push(null);PART.A.push(90);PART.S.push(-1);form();hideResults()}};
 $("tb").onclick=e=>{const i=e.target.dataset.x;if(i!==undefined){readForm();removeSide(+i);form();hideResults()}};
-$("tb").onchange=e=>{readForm();if(e.target.dataset.v!==undefined)form();hideResults()};
+$("tb").onchange=e=>{readForm();PART.O=null;if(e.target.dataset.v!==undefined)form();hideResults()};
 $("eadd").onclick=()=>{readForm();if(PART.E.length<4){PART.E.push({d:20,a:90,s:1,on:"B"});form()}};
 $("edel").onclick=()=>{readForm();PART.E.pop();form()};
 $("save").onclick=save;
@@ -304,7 +336,7 @@ $("iso").onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch+=(
 $("v3").onclick=()=>{yaw=-.6;pitch=.4;keepView();iso()};
 $("vflip").onclick=()=>{pitch+=Math.PI;keepView();iso()};$("vturn").onclick=()=>{yaw+=Math.PI/2;keepView();iso()};$("vf").onclick=()=>{done3=true;iso()};
 $("qp").oninput=pieceList;
-$("pieces").onclick=e=>{const d=e.target.dataset;if(d.pick!==undefined){const n=pieces[+d.pick].name;e.target.checked?picked.add(n):picked.delete(n);pdfCount();return}if(d.open!==undefined){const p=pieces[+d.open];if(valid(p))openPart(p)}if(d.rm!==undefined&&confirm(tr("delQ",pieces[+d.rm].name))){pieces.splice(+d.rm,1);savePieces();pieceList()}};
+$("pieces").onclick=e=>{const d=e.target.dataset;if(d.pick!==undefined){const n=pieces[+d.pick].name;e.target.checked?picked.add(n):picked.delete(n);pdfCount();return}if(d.open!==undefined&&valid(pieces[+d.open]))openSheet(+d.open)};
 $("qt").oninput=toolList;$("mine").onchange=toolList;
 $("kp").onclick=()=>{kind="p";$("kp").className="main";$("kd").className="";toolList()};
 $("kd").onclick=()=>{kind="d";$("kd").className="main";$("kp").className="";toolList()};

@@ -75,3 +75,15 @@ function pickDie(dies,own,interior,t,flange){
  const d=pool.reduce((a,b)=>score(b)<score(a)?b:a);return {die:d,min:minF(d),short:flange<minF(d)}}
 // cote exterioare -> desfășurată (aproximare cu factor K)
 function toFlat(L,A,t,rad){return L.map((l,j)=>{let v=l;for(const i of[j-1,j]){if(i<0||i>=A.length)continue;const bend=180-A[i],ossb=Math.tan(Math.min(bend,90)*R/2)*(rad+t),ba=bend*R*(rad+.44*t);v-=(2*ossb-ba)/2}return +v.toFixed(1)})}
+// ordinea aleasă de utilizator: order = lista îndoirilor; pentru fiecare pas alege orientarea și cuțitul
+function replay(L,T,order,knives,dies,t,forced,pen,V,P=[]){
+ const S=T.map(()=>0),preA=i=>P[i]||Math.sign(T[i])*50,seq=[],seen=new Set();let tool=null,last=0;
+ const uniq=[...knives].sort((a,b)=>pen(a)-pen(b)).filter(k=>{const g=k.unghi+JSON.stringify(k.puncte);return seen.has(g)?false:(seen.add(g),true)});
+ order.forEach((i,n)=>{const from=S[i],to=from===0&&order.indexOf(i,n+1)>=0?1:2,done=S.reduce((u,x,j)=>x&&j!==i?u|1<<j:u,0),f0=from===1?Math.abs(preA(i)/T[i]):0;
+  const Ts=T.map((a,j)=>j===i?(to===2?a:preA(i)):S[j]===2?a:S[j]===1?preA(j):0),use=forced[i]?[forced[i]]:uniq,fit=use.filter(k=>k.unghi<=181-Math.abs(Ts[i]));
+  const score=(k,m)=>pen(k)+(last&&Math.sign(T[i])!==last?1:0)+(tool&&k!==tool?10:0)+(from===0?gauge(L,Ts,done,i,m).x*.15:0);
+  let best=null;for(const m of[1,-1])for(const k of fit){if(from===0&&!gaugeOk(V,L,Ts,done,i,m))continue;const c=score(k,m);if(best&&c>=best.c)continue;
+   if(clear(L,Ts,done,i,m,obstacles(k,dies[i],t),t,f0))best={c,m,k,bad:false}}
+  if(!best){const ms=[1,-1].filter(m=>from!==0||gaugeOk(V,L,Ts,done,i,m)),m=(ms.length?ms:[1,-1]).sort((a,b)=>gauge(L,Ts,done,i,a).x-gauge(L,Ts,done,i,b).x)[0];best={m,k:fit[0]||use[0],bad:true}}
+  seq.push({i,m:best.m,done,T:Ts,f0,pre:to===1,re:from===1,k:best.k,bad:best.bad});S[i]=to;tool=best.k;last=Math.sign(T[i])});
+ return seq}

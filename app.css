@@ -50,3 +50,49 @@ b.w,.warn{color:#ffb347}#msg:not(:empty){margin:8px 0;padding:10px 12px;border-r
  #sim,#iso{height:440px}
 }
 #meas button{padding:8px 2px;font-size:14px}
+/* așezarea nouă */
+#head{display:flex;gap:8px;align-items:center;margin:8px 0}#head input{flex:1;min-width:0;font-size:18px;font-weight:700}#head button{flex:0 0 auto}
+#backEd,#closeV,#vbtns,#tabs{display:none}
+.seg{margin:6px 0}#matBtn{text-align:left;background:#171d24;white-space:pre-wrap}
+.th,.side{display:grid;grid-template-columns:34px minmax(0,1fr) 62px 92px;gap:6px;align-items:center}
+.th{color:#8496a6;font-size:12px}.side{margin:5px 0}.side input{width:100%;padding:8px}.side input[data-a]{text-align:center;font-size:16px;font-weight:400}.side select{padding:8px 4px;width:100%;min-width:0}
+.sopt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px 40px}.sopt .pre{display:flex;align-items:center;gap:6px}.sopt .pre input{width:72px}.sopt button{margin-left:auto;background:none;border:0;color:#8496a6}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px}.chead h2{margin:0}
+.stp{display:flex;gap:8px;align-items:center}.stp>div{flex:1;min-width:0}.mv{display:flex;gap:4px}.mv button{width:44px;height:44px;padding:0}.mv button:disabled{opacity:.3}
+b.bad{color:#ff8a75}textarea{font:inherit;background:#222b35;color:inherit;border:1px solid #364452;border-radius:10px;padding:10px;resize:vertical}
+.mk{color:#ffb347!important}
+#piesa.view .seg,#piesa.view #matBtn,#piesa.view #matBox,#piesa.view #dimsCard,#piesa.view #endsCard,#piesa.view #go,#piesa.view #save,#piesa.view #new,#piesa.view #edit,#piesa.view #auto,#piesa.view #cPer,#piesa.view #c3d,#piesa.view #backEd{display:none!important}
+#piesa.view #closeV,#piesa.view #vbtns{display:block}#piesa.view #name{background:none;border:0}
+@media (min-width:640px){#head,#colR{min-width:0}}
+@media (max-width:639px){
+ body{padding-top:env(safe-area-inset-top)}
+ body>nav{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #28323d}
+ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ #piesa.result:not([hidden]){display:flex;flex-direction:column}
+ #piesa.result #colL,#piesa.result #colR{display:contents}
+ #piesa.result #colL>*{display:none}
+ #piesa.result #head{display:flex;order:0}#piesa.result #new{display:none}#piesa.result #backEd{display:block}
+ #piesa.result #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;order:1}#tabs button{padding:10px 2px}
+ #piesa.result #msg:not(:empty){display:block;order:2}
+ #piesa.result #finCard:not([hidden]){display:block;order:3}#piesa.result #res{order:4}#piesa.result #hint{display:none}
+ #piesa.result:not([data-tab=prof]) #finCard{display:none}
+ #piesa.result:not([data-tab=ord]) :is(#cOrd,#cNote,#cPer,#res>small){display:none}
+ #piesa.result:not([data-tab=sim]) #cSim{display:none}
+ #piesa.result:not([data-tab="3d"]) #c3d{display:none}
+ /* fișa: totul unul sub altul */
+ #piesa.view.result #tabs{display:none}#piesa.view.result #backEd{display:none}
+ #piesa.view.result #finCard:not([hidden]){display:block;order:2}#piesa.view.result #msg:not(:empty){order:5}#piesa.view.result #vbtns{display:block;order:6}
+ #piesa.view.result #res{display:flex;flex-direction:column}
+ #piesa.view.result :is(#cOrd,#cNote,#cSim){display:block!important}
+ #piesa.view.result #cNote{order:1}#piesa.view.result #cSim{order:2}#piesa.view.result #cOrd{order:3}
+}
+@media (min-width:640px){
+ #cOrd{order:2}#cNote{order:3}#cPer{order:4}#res>small{order:5}
+}
+@media (min-width:1100px){
+ #cOrd,#cNote,#cPer,#res>small{grid-column:1/-1}
+}
+/* ordinea cardurilor din dreapta */
+@media (min-width:640px){#cSim{order:1}#cOrd{order:2}#cNote{order:3}#c3d{order:4}#cPer{order:5}#res>small{order:6}}
+@media (min-width:1100px){#c3d{order:2}#cOrd{order:3}#cNote{order:4}}
+@media (max-width:639px){#piesa.view.result #res>small{order:9}}
